@@ -16,6 +16,7 @@ import {
 import { scoreLeadWithAi } from '../../lib/aiApi';
 import { Modal } from '../ui/Modal';
 import { EmptyState } from '../ui/EmptyState';
+import { useLanguage } from '../../lib/i18n';
 
 interface LeadsViewProps {
   uid: string;
@@ -47,6 +48,7 @@ export function LeadsView({
   loadingSample,
   onNotify,
 }: LeadsViewProps) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | LeadStatus>('All');
   const [modalOpen, setModalOpen] = useState(false);
@@ -188,7 +190,7 @@ export function LeadsView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">Inbound & Outbound Pipeline</p>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Leads</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">{t.nav.leads}</h1>
         </div>
         <button
           onClick={() => setModalOpen(true)}

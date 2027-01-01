@@ -27,9 +27,12 @@ Browser (React 19 + Tailwind CSS v4 + Recharts)
 | `src/lib/firebase.ts` | Firebase SDK initialization (explicit `firestoreDatabaseId`), `handleFirestoreError`, `testConnection` |
 | `src/lib/crmService.ts` | Typed Firestore CRUD operations, payload clamping, batch lead conversion, release/incident persistence |
 | `src/lib/aiApi.ts` | Client wrapper for all `/api/ai/*` endpoints |
-| `src/lib/i18n.tsx` | Multi-language context (`en`, `hi`, `es`, `fr`, `de`, `ar`, `zh`, `ur`) with automatic RTL direction & `localStorage` persistence |
+| `src/lib/i18n.tsx` | Multi-language context (11 languages: `en`, `hi`, `bn`, `es`, `pt`, `fr`, `de`, `ja`, `zh`, `ar`, `ur`) with automatic RTL direction & `localStorage` persistence |
 | `src/lib/sampleData.ts` | Explicit user-triggered sample dataset seeder |
 | `src/components/LanguageSwitcher.tsx` | Header & Sign-In global language dropdown selector |
+| `src/components/ThemeToggle.tsx` | Light / Dark theme hook (`ledgerlens_theme`) and toggle button |
+| `src/components/CommandPalette.tsx` | Global `Cmd+K` / `Ctrl+K` search palette across modules, CRM records, and quick actions |
+| `src/components/BoardReportModal.tsx` | Printable / Save-as-PDF Executive Board Report with live KPIs, stage bars, and top deals |
 | `src/components/views/*` | Modular workspace screens (`HomeView`, `LeadsView`, `OpportunitiesView`, `AccountsView`, `PartnersView`, `CasesView`, `MarketingView`, `AgentsView`, `WorkflowsView`, `AnalyticsView`, `CollaborationView`, `PlatformView`, `ComplianceView`, `DataExchangeView`, `HubView`, `HorizonView`, `ReleasesView`, `SettingsView`) |
 | `firestore.rules` | Zero-trust Firestore security rules enforcing owner isolation, strict schema keys, and server timestamps |
 | `firebase-blueprint.json` | Intermediate representation defining every Firestore entity and collection path |
@@ -55,6 +58,8 @@ Every document enforces `ownerId == request.auth.uid` (or `userId == request.aut
 - `/fieldOps/{itemId}` — Sales territories, channel partners, knowledge base articles, and field service work orders
 - `/customObjects/{objId}` — Agentforce autonomous AI agents, low-code custom object schemas, and AppExchange integration connectors
 - `/messages/{msgId}` — Immutable Slack-style team collaboration channel messages linked to CRM records
+- `/teamInvites/{inviteId}` — Admin-only team member & read-only auditor invite directory (`isDesignatedAdmin()`)
+- `/dataAuditLogs/{logId}` — Admin-only immutable audit trail for every Data Exchange upload, link fetch, import, and export (`update: false`, `delete: false`)
 
 ## AI Endpoints (`gemini-helium`)
 

@@ -27,6 +27,7 @@ import {
 } from '../../types';
 import { askRevenueAnalyst, generateForecastWithAi } from '../../lib/aiApi';
 import { deleteForecastSnapshot, saveForecastSnapshot } from '../../lib/crmService';
+import { useLanguage } from '../../lib/i18n';
 
 interface AnalyticsViewProps {
   uid: string;
@@ -59,6 +60,7 @@ export function AnalyticsView({
   onRefresh,
   onNotify,
 }: AnalyticsViewProps) {
+  const { t } = useLanguage();
   const [subTab, setSubTab] = useState<'forecast' | 'builder' | 'data360'>('forecast');
   const [reportEntity, setReportEntity] = useState<'opportunities' | 'leads' | 'accounts' | 'cases'>('opportunities');
   const [reportChartType, setReportChartType] = useState<'bar' | 'area'>('bar');
@@ -201,7 +203,7 @@ export function AnalyticsView({
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">AI Forecasting & Risk Modeling · {fiscalQuarter}</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Predictive Analytics
+            {t.nav.analytics}
           </h1>
         </div>
         <div className="flex items-center gap-2">

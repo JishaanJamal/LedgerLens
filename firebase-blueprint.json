@@ -294,6 +294,40 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["ownerId", "channel", "senderName", "recordRef", "body", "createdAt"]
+    },
+    "TeamInvite": {
+      "title": "TeamInvite",
+      "description": "Admin-managed team member role invite or read-only auditor access grant.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Revenue Director", "Account Executive", "RevOps Lead", "Service Lead", "Read-Only Auditor"] },
+        "accessScope": { "type": "string", "enum": ["Full Workspace", "Sales & Service", "Analytics Only", "Compliance Audit"] },
+        "status": { "type": "string", "enum": ["Pending", "Active", "Revoked"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "displayName", "role", "accessScope", "status", "notes", "createdAt", "updatedAt"]
+    },
+    "DataAuditLog": {
+      "title": "DataAuditLog",
+      "description": "Immutable Admin audit entry for every data upload, link fetch, import, and export.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "enum": ["Upload", "Link Fetch", "Bulk Import", "Export"] },
+        "format": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "targetEntity": { "type": "string", "maxLength": 60 },
+        "rowCount": { "type": "number" },
+        "duplicatesHandled": { "type": "number" },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "format", "sourceName", "targetEntity", "rowCount", "duplicatesHandled", "actorEmail", "createdAt"]
     }
   },
   "firestore": {
@@ -360,6 +394,14 @@
     "/messages/{msgId}": {
       "schema": { "$ref": "#/entities/ChannelMessage" },
       "description": "Internal CRM-linked collaboration messages."
+    },
+    "/teamInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/TeamInvite" },
+      "description": "Admin-managed team member role invites and read-only auditor access grants."
+    },
+    "/dataAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DataAuditLog" },
+      "description": "Immutable Admin audit trail for data exchange uploads, imports, and exports."
     }
   }
 }

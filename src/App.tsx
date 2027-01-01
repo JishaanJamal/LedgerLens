@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { Menu, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Menu, Printer, RefreshCw, Search, ShieldCheck, Smartphone, X } from 'lucide-react';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import { ensureUserProfile, loadAllCrmData } from './lib/crmService';
 import { seedEnterpriseSampleData } from './lib/sampleData';
@@ -9,6 +9,7 @@ import type {
   CampaignItemRecord,
   ChannelMessageRecord,
   ContactRecord,
+  DataAuditLogRecord,
   FieldOpItemRecord,
   ForecastSnapshotRecord,
   IncidentReportRecord,
@@ -18,6 +19,7 @@ import type {
   PlatformItemRecord,
   ReleaseSnapshotRecord,
   ServiceCaseRecord,
+  TeamInviteRecord,
   UserProfile,
   UserSettingsRecord,
   WorkflowLogRecord,
@@ -27,6 +29,9 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { SignInScreen } from './components/SignInScreen';
 import { Sidebar } from './components/Sidebar';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { ThemeToggle, useTheme } from './components/ThemeToggle';
+import { CommandPalette } from './components/CommandPalette';
+import { BoardReportModal } from './components/BoardReportModal';
 import { useLanguage } from './lib/i18n';
 import { HomeView } from './components/views/HomeView';
 import { LeadsView } from './components/views/LeadsView';
@@ -51,6 +56,16 @@ const OWNER_AVATAR_FALLBACK = '/src/assets/images/avatar_executive_user_17988211
 
 function WorkspaceApp() {
   const { t } = useLanguage();
+  const { dark, toggle: toggleTheme } = useTheme();
+  const [compactMode, setCompactMode] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('ledgerlens_compact') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -75,6 +90,8 @@ function WorkspaceApp() {
   const [fieldOps, setFieldOps] = useState<FieldOpItemRecord[]>([]);
   const [platformItems, setPlatformItems] = useState<PlatformItemRecord[]>([]);
   const [messages, setMessages] = useState<ChannelMessageRecord[]>([]);
+  const [teamInvites, setTeamInvites] = useState<TeamInviteRecord[]>([]);
+  const [dataAuditLogs, setDataAuditLogs] = useState<DataAuditLogRecord[]>([]);
 
   const [dataLoading, setDataLoading] = useState(false);
   const [loadingSample, setLoadingSample] = useState(false);
@@ -92,10 +109,32 @@ function WorkspaceApp() {
     testConnection();
   }, []);
 
-  const refreshData = useCallback(async (uid: string) => {
+  // Sync compact field-rep layout class
+  useEffect(() => {
+    document.documentElement.classList.toggle('compact', compactMode);
+    try {
+      window.localStorage.setItem('ledgerlens_compact', String(compactMode));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [compactMode]);
+
+  // Global Cmd+K / Ctrl+K shortcut for instant search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const refreshData = useCallback(async (uid: string, email?: string | null) => {
     setDataLoading(true);
     try {
-      const result = await loadAllCrmData(uid);
+      const result = await loadAllCrmData(uid, email);
       setAccounts(result.accounts);
       setContacts(result.contacts);
       setLeads(result.leads);
@@ -110,6 +149,8 @@ function WorkspaceApp() {
       setFieldOps(result.fieldOps);
       setPlatformItems(result.platformItems);
       setMessages(result.messages);
+      setTeamInvites(result.teamInvites);
+      setDataAuditLogs(result.dataAuditLogs);
       setSettings(result.settings);
     } finally {
       setDataLoading(false);
@@ -136,6 +177,8 @@ function WorkspaceApp() {
         setFieldOps([]);
         setPlatformItems([]);
         setMessages([]);
+        setTeamInvites([]);
+        setDataAuditLogs([]);
         setSettings(null);
         return;
       }
@@ -147,7 +190,7 @@ function WorkspaceApp() {
           user.email || ''
         );
         setProfile(userProf);
-        await refreshData(user.uid);
+        await refreshData(user.uid, user.email);
       } catch (err) {
         notify(err instanceof Error ? err.message : 'Unable to load workspace.', 'error');
       }
@@ -178,7 +221,7 @@ function WorkspaceApp() {
           firebaseUser.displayName || 'Executive User',
           firebaseUser.email || ''
         ),
-        refreshData(firebaseUser.uid),
+        refreshData(firebaseUser.uid, firebaseUser.email),
       ]);
       setProfile(userProf);
     } catch (err) {
@@ -191,7 +234,7 @@ function WorkspaceApp() {
     setLoadingSample(true);
     try {
       const status = await seedEnterpriseSampleData(firebaseUser.uid);
-      await refreshData(firebaseUser.uid);
+      await refreshData(firebaseUser.uid, firebaseUser.email);
       notify(
         status === 'already_exists'
           ? 'Enterprise sample dataset is already loaded in your workspace.'
@@ -255,31 +298,58 @@ function WorkspaceApp() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <LanguageSwitcher />
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              onClick={() => setSearchOpen(true)}
+              aria-label="Global search (Cmd+K)"
+              title="Search everything (Cmd/Ctrl+K)"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-600 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Search</span>
+              <span className="hidden xl:inline font-mono text-[10px] text-slate-400">⌘K</span>
+            </button>
+            <button
+              onClick={() => setReportOpen(true)}
+              aria-label="Print Executive Board Report"
+              title="Print / Save PDF Board Report"
+              className="inline-flex items-center gap-1.5 p-1.5 bg-white border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setCompactMode((prev) => !prev)}
+              aria-label="Toggle compact mobile layout"
+              title={compactMode ? 'Comfortable density' : 'Compact field-rep density'}
+              className={`inline-flex items-center justify-center p-1.5 border rounded-lg transition-colors cursor-pointer ${
+                compactMode
+                  ? 'bg-slate-900 border-slate-900 text-white'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Smartphone className="w-4 h-4" />
+            </button>
+            <ThemeToggle dark={dark} onToggle={toggleTheme} />
+            <LanguageSwitcher compact />
             <button
               onClick={() => setActiveTab('compliance')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'compliance'
                   ? 'bg-slate-900 border-slate-900 text-white'
                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden md:inline">{t.securityButton}</span>
-              <span className="md:hidden">{t.securityShort}</span>
+              <span className="hidden 2xl:inline">{t.securityButton}</span>
             </button>
-            <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
-              {settings.fiscalQuarter} · {settings.currency}
-            </span>
             <button
               onClick={handleRefresh}
               disabled={dataLoading}
               aria-label={t.sync}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{t.sync}</span>
+              <span className="hidden lg:inline">{t.sync}</span>
             </button>
             <div className="flex items-center gap-2 pl-3 border-l border-slate-200 shrink-0">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-200 shrink-0">
@@ -496,6 +566,7 @@ function WorkspaceApp() {
               fieldOps={fieldOps}
               platformItems={platformItems}
               messages={messages}
+              dataAuditLogs={dataAuditLogs}
               onRefresh={handleRefresh}
               onNotify={notify}
             />
@@ -547,6 +618,7 @@ function WorkspaceApp() {
               leads={leads}
               opportunities={opportunities}
               cases={cases}
+              teamInvites={teamInvites}
               onRefresh={handleRefresh}
               onLoadSample={handleLoadSample}
               loadingSample={loadingSample}
@@ -556,10 +628,40 @@ function WorkspaceApp() {
         </main>
 
         {/* Persistent global footer across every page */}
-        <footer className="mt-auto border-t border-slate-200 bg-white px-5 lg:px-8 py-4 text-center text-xs text-slate-500">
+        <footer className="mt-auto border-t border-slate-200 bg-white px-5 lg:px-8 py-4 text-center text-xs text-slate-500 no-print">
           @ All rights reserved to Jamal Ahmed - jamal.ahmed2@gmail.com
         </footer>
       </div>
+
+      <CommandPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={setActiveTab}
+        onOpenReport={() => setReportOpen(true)}
+        onToggleTheme={toggleTheme}
+        onToggleCompact={() => setCompactMode((prev) => !prev)}
+        compactMode={compactMode}
+        accounts={accounts}
+        contacts={contacts}
+        leads={leads}
+        opportunities={opportunities}
+        cases={cases}
+        campaigns={campaigns}
+        currency={settings.currency}
+      />
+
+      <BoardReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        profile={profile}
+        fiscalQuarter={settings.fiscalQuarter}
+        currency={settings.currency}
+        accounts={accounts}
+        leads={leads}
+        opportunities={opportunities}
+        cases={cases}
+        workflows={workflows}
+      />
 
       {/* Transient toast notification */}
       {toast && (

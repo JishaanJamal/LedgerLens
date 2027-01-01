@@ -18,6 +18,8 @@ import type {
   CampaignItemRecord,
   ChannelMessageRecord,
   ContactRecord,
+  DataAuditAction,
+  DataAuditLogRecord,
   FieldOpItemRecord,
   ForecastSnapshotRecord,
   IncidentReportRecord,
@@ -28,6 +30,10 @@ import type {
   ReleaseSnapshotRecord,
   ReleaseStatus,
   ServiceCaseRecord,
+  TeamAccessScope,
+  TeamInviteRecord,
+  TeamInviteRole,
+  TeamInviteStatus,
   UserProfile,
   UserRole,
   UserSettingsRecord,
@@ -184,7 +190,8 @@ async function listOwnedCollection<T extends { id: string }>(
   }
 }
 
-export const loadAllCrmData = async (uid: string) => {
+export const loadAllCrmData = async (uid: string, email?: string | null) => {
+  const isAdmin = isDesignatedAdminEmail(email);
   const [
     accounts,
     contacts,
@@ -200,6 +207,8 @@ export const loadAllCrmData = async (uid: string) => {
     fieldOps,
     platformItems,
     messages,
+    teamInvites,
+    dataAuditLogs,
     settings,
   ] = await Promise.all([
     listOwnedCollection<AccountRecord>('accounts', uid, 100),
@@ -216,6 +225,8 @@ export const loadAllCrmData = async (uid: string) => {
     listOwnedCollection<FieldOpItemRecord>('fieldOps', uid, 80),
     listOwnedCollection<PlatformItemRecord>('customObjects', uid, 80),
     listOwnedCollection<ChannelMessageRecord>('messages', uid, 100),
+    isAdmin ? listOwnedCollection<TeamInviteRecord>('teamInvites', uid, 80) : Promise.resolve([]),
+    isAdmin ? listOwnedCollection<DataAuditLogRecord>('dataAuditLogs', uid, 100) : Promise.resolve([]),
     loadUserSettings(uid),
   ]);
   return {
@@ -233,6 +244,8 @@ export const loadAllCrmData = async (uid: string) => {
     fieldOps,
     platformItems,
     messages,
+    teamInvites,
+    dataAuditLogs,
     settings,
   };
 };
@@ -1063,6 +1076,94 @@ export async function deleteChannelMessage(id: string): Promise<void> {
     await deleteDoc(doc(db, 'messages', id));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `messages/${id}`);
+  }
+}
+
+// Team Invites & Read-Only Auditor Access Grants (/teamInvites - Admin only)
+export async function createTeamInvite(
+  uid: string,
+  data: {
+    email: string;
+    displayName: string;
+    role: TeamInviteRole;
+    accessScope: TeamAccessScope;
+    status?: TeamInviteStatus;
+    notes?: string;
+  }
+): Promise<string> {
+  const id = safeId('inv');
+  try {
+    await setDoc(doc(db, 'teamInvites', id), {
+      ownerId: uid,
+      email: clampStr(data.email.toLowerCase(), 200, 'member@company.com'),
+      displayName: clampStr(data.displayName, 120, 'Team Member'),
+      role: data.role,
+      accessScope: data.accessScope,
+      status: data.status || 'Pending',
+      notes: clampStr(data.notes || '', 500),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `teamInvites/${id}`);
+  }
+}
+
+export async function updateTeamInvite(
+  id: string,
+  data: Partial<Pick<TeamInviteRecord, 'displayName' | 'role' | 'accessScope' | 'status' | 'notes'>>
+): Promise<void> {
+  const clean: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  if (data.displayName !== undefined) clean.displayName = clampStr(data.displayName, 120, 'Team Member');
+  if (data.role !== undefined) clean.role = data.role;
+  if (data.accessScope !== undefined) clean.accessScope = data.accessScope;
+  if (data.status !== undefined) clean.status = data.status;
+  if (data.notes !== undefined) clean.notes = clampStr(data.notes, 500);
+  try {
+    await updateDoc(doc(db, 'teamInvites', id), clean);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `teamInvites/${id}`);
+  }
+}
+
+export async function deleteTeamInvite(id: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'teamInvites', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `teamInvites/${id}`);
+  }
+}
+
+// Immutable Admin Data Exchange Audit Log (/dataAuditLogs - Admin only)
+export async function recordDataAuditLog(
+  uid: string,
+  actorEmail: string,
+  data: {
+    action: DataAuditAction;
+    format: string;
+    sourceName: string;
+    targetEntity?: string;
+    rowCount: number;
+    duplicatesHandled?: number;
+  }
+): Promise<string> {
+  const id = safeId('aud');
+  try {
+    await setDoc(doc(db, 'dataAuditLogs', id), {
+      ownerId: uid,
+      action: data.action,
+      format: clampStr(data.format, 40, 'File'),
+      sourceName: clampStr(data.sourceName, 180, 'dataset'),
+      targetEntity: clampStr(data.targetEntity || '', 60),
+      rowCount: clampNum(data.rowCount, 0, 1000000),
+      duplicatesHandled: clampNum(data.duplicatesHandled || 0, 0, 1000000),
+      actorEmail: clampStr(actorEmail, 200, DESIGNATED_ADMIN_EMAIL),
+      createdAt: serverTimestamp(),
+    });
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `dataAuditLogs/${id}`);
   }
 }
 

@@ -346,6 +346,49 @@ export interface AgentRunResult {
   recommendedFollowUp: string;
 }
 
+export type TeamInviteRole =
+  | 'Revenue Director'
+  | 'Account Executive'
+  | 'RevOps Lead'
+  | 'Service Lead'
+  | 'Read-Only Auditor';
+
+export type TeamAccessScope =
+  | 'Full Workspace'
+  | 'Sales & Service'
+  | 'Analytics Only'
+  | 'Compliance Audit';
+
+export type TeamInviteStatus = 'Pending' | 'Active' | 'Revoked';
+
+export interface TeamInviteRecord {
+  id: string;
+  ownerId: string;
+  email: string;
+  displayName: string;
+  role: TeamInviteRole;
+  accessScope: TeamAccessScope;
+  status: TeamInviteStatus;
+  notes: string;
+  createdAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export type DataAuditAction = 'Upload' | 'Link Fetch' | 'Bulk Import' | 'Export';
+
+export interface DataAuditLogRecord {
+  id: string;
+  ownerId: string;
+  action: DataAuditAction;
+  format: string;
+  sourceName: string;
+  targetEntity: string;
+  rowCount: number;
+  duplicatesHandled: number;
+  actorEmail: string;
+  createdAt?: Timestamp;
+}
+
 export const DEAL_STAGES: DealStage[] = [
   'Qualification',
   'Discovery',

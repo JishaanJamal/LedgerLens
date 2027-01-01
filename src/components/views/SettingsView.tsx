@@ -1,16 +1,27 @@
 import React, { useState } from 'react';
-import { Database, Download, Save } from 'lucide-react';
+import { Database, Download, Save, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
 import type {
   AccountRecord,
   CurrencyCode,
   LeadRecord,
   OpportunityRecord,
   ServiceCaseRecord,
+  TeamAccessScope,
+  TeamInviteRecord,
+  TeamInviteRole,
   UserProfile,
   UserRole,
   UserSettingsRecord,
 } from '../../types';
-import { isDesignatedAdminEmail, saveUserSettings, updateUserProfileRole } from '../../lib/crmService';
+import {
+  DESIGNATED_ADMIN_EMAIL,
+  createTeamInvite,
+  deleteTeamInvite,
+  isDesignatedAdminEmail,
+  saveUserSettings,
+  updateTeamInvite,
+  updateUserProfileRole,
+} from '../../lib/crmService';
 
 interface SettingsViewProps {
   uid: string;
@@ -20,6 +31,7 @@ interface SettingsViewProps {
   leads: LeadRecord[];
   opportunities: OpportunityRecord[];
   cases: ServiceCaseRecord[];
+  teamInvites: TeamInviteRecord[];
   onRefresh: () => Promise<void>;
   onLoadSample: () => Promise<void>;
   loadingSample: boolean;
@@ -65,11 +77,13 @@ export function SettingsView({
   leads,
   opportunities,
   cases,
+  teamInvites,
   onRefresh,
   onLoadSample,
   loadingSample,
   onNotify,
 }: SettingsViewProps) {
+  const isAdmin = isDesignatedAdminEmail(profile.email) && profile.role === 'Admin';
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [role, setRole] = useState<UserRole>(profile.role);
   const [currency, setCurrency] = useState<CurrencyCode>(settings.currency);
@@ -77,6 +91,39 @@ export function SettingsView({
   const [approvalThreshold, setApprovalThreshold] = useState(String(settings.autonomousApprovalThreshold));
   const [autoScore, setAutoScore] = useState(settings.autoScoreNewLeads);
   const [saving, setSaving] = useState(false);
+
+  // Team invite form (Admin only)
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteName, setInviteName] = useState('');
+  const [inviteRole, setInviteRole] = useState<TeamInviteRole>('Account Executive');
+  const [inviteScope, setInviteScope] = useState<TeamAccessScope>('Sales & Service');
+  const [inviteNotes, setInviteNotes] = useState('');
+  const [inviting, setInviting] = useState(false);
+
+  const handleAddInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteEmail.trim() || !inviteName.trim()) return;
+    setInviting(true);
+    try {
+      await createTeamInvite(uid, {
+        email: inviteEmail.trim(),
+        displayName: inviteName.trim(),
+        role: inviteRole,
+        accessScope: inviteScope,
+        status: 'Pending',
+        notes: inviteNotes.trim(),
+      });
+      setInviteEmail('');
+      setInviteName('');
+      setInviteNotes('');
+      await onRefresh();
+      onNotify(`Saved invite for ${inviteEmail.trim()} (${inviteRole}).`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Could not create team invite.', 'error');
+    } finally {
+      setInviting(false);
+    }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,6 +294,154 @@ export function SettingsView({
             {loadingSample ? 'Loading sample data...' : 'Load Enterprise Sample Data'}
           </button>
         </div>
+      </section>
+
+      {/* Admin-Only Team Invites & Read-Only Auditor Access */}
+      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900 flex items-center gap-2">
+              <Users className="w-4 h-4 text-blue-600" />
+              Team Invites & Read-Only Auditor Access
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Admin-controlled access directory assigning roles and scopes ({DESIGNATED_ADMIN_EMAIL}).
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+            <ShieldCheck className="w-3.5 h-3.5" /> Admin Managed
+          </span>
+        </div>
+
+        {!isAdmin ? (
+          <p className="text-xs text-slate-500">
+            Team invitations and read-only auditor links are managed exclusively by Admin ({DESIGNATED_ADMIN_EMAIL}). Your own CRM records remain strictly private to your account.
+          </p>
+        ) : (
+          <>
+            <form onSubmit={handleAddInvite} className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Full Name</label>
+                <input
+                  required
+                  value={inviteName}
+                  onChange={(e) => setInviteName(e.target.value)}
+                  placeholder="Sara Patel"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Work Email</label>
+                <input
+                  required
+                  type="email"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  placeholder="sara@company.com"
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Role</label>
+                <select
+                  value={inviteRole}
+                  onChange={(e) => setInviteRole(e.target.value as TeamInviteRole)}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
+                >
+                  <option value="Revenue Director">Revenue Director</option>
+                  <option value="Account Executive">Account Executive</option>
+                  <option value="RevOps Lead">RevOps Lead</option>
+                  <option value="Service Lead">Service Lead</option>
+                  <option value="Read-Only Auditor">Read-Only Auditor</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">Access Scope</label>
+                <select
+                  value={inviteScope}
+                  onChange={(e) => setInviteScope(e.target.value as TeamAccessScope)}
+                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white"
+                >
+                  <option value="Full Workspace">Full Workspace</option>
+                  <option value="Sales & Service">Sales & Service</option>
+                  <option value="Analytics Only">Analytics Only</option>
+                  <option value="Compliance Audit">Compliance Audit</option>
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={inviting}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                {inviting ? 'Saving...' : 'Add Invite'}
+              </button>
+            </form>
+
+            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th className="py-2 px-3 border-b border-slate-200">Member</th>
+                    <th className="py-2 px-3 border-b border-slate-200">Role</th>
+                    <th className="py-2 px-3 border-b border-slate-200">Scope</th>
+                    <th className="py-2 px-3 border-b border-slate-200">Status</th>
+                    <th className="py-2 px-3 border-b border-slate-200 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {teamInvites.map((inv) => (
+                    <tr key={inv.id} className="hover:bg-slate-50/70">
+                      <td className="py-2.5 px-3">
+                        <p className="font-medium text-slate-900">{inv.displayName}</p>
+                        <p className="text-[11px] text-slate-500">{inv.email}</p>
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700">{inv.role}</td>
+                      <td className="py-2.5 px-3 text-slate-600">{inv.accessScope}</td>
+                      <td className={`py-2.5 px-3 font-medium ${inv.status === 'Active' ? 'text-emerald-700' : inv.status === 'Revoked' ? 'text-red-700' : 'text-amber-700'}`}>
+                        {inv.status}
+                      </td>
+                      <td className="py-2.5 px-3 text-right space-x-2 whitespace-nowrap">
+                        <button
+                          onClick={async () => {
+                            const next = inv.status === 'Active' ? 'Revoked' : 'Active';
+                            await updateTeamInvite(inv.id, { status: next });
+                            await onRefresh();
+                            onNotify(`${inv.displayName} marked ${next}.`);
+                          }}
+                          className="text-[11px] font-medium text-blue-700 hover:underline cursor-pointer"
+                        >
+                          {inv.status === 'Active' ? 'Revoke' : 'Activate'}
+                        </button>
+                        <button
+                          onClick={async () => {
+                            await deleteTeamInvite(inv.id);
+                            await onRefresh();
+                            onNotify(`Removed invite for ${inv.email}.`);
+                          }}
+                          aria-label={`Remove ${inv.email}`}
+                          className="p-1 text-slate-400 hover:text-red-700 cursor-pointer align-middle"
+                        >
+                          <Trash2 className="w-3.5 h-3.5 inline" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {teamInvites.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-6 px-3 text-center text-slate-500">
+                        No team members or read-only auditors added yet. Add an invite above to start building your access directory.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              Note: Each signed-in account currently retains strict record ownership under Firestore security rules; this directory tracks approved team seats, roles, and auditor scopes managed by Admin.
+            </p>
+          </>
+        )}
       </section>
     </div>
   );

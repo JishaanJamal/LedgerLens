@@ -20,6 +20,7 @@ import {
 import { draftCaseResolutionWithAi } from '../../lib/aiApi';
 import { Modal } from '../ui/Modal';
 import { EmptyState } from '../ui/EmptyState';
+import { useLanguage } from '../../lib/i18n';
 
 interface CasesViewProps {
   uid: string;
@@ -46,6 +47,7 @@ export function CasesView({
   loadingSample,
   onNotify,
 }: CasesViewProps) {
+  const { t } = useLanguage();
   const [serviceTab, setServiceTab] = useState<'cases' | 'omnichannel' | 'knowledge' | 'field'>('cases');
   const [statusFilter, setStatusFilter] = useState<'All' | CaseStatus>('All');
   const [channelFilter, setChannelFilter] = useState<'All' | CaseChannel>('All');
@@ -175,7 +177,7 @@ export function CasesView({
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">Service Cloud Operations</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Service, Omnichannel & Field Ops
+            {t.nav.cases}
           </h1>
         </div>
         <div className="flex items-center gap-2">

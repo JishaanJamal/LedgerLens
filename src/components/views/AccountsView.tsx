@@ -20,6 +20,7 @@ import {
 import { evaluateAccountHealthWithAi } from '../../lib/aiApi';
 import { Modal } from '../ui/Modal';
 import { EmptyState } from '../ui/EmptyState';
+import { useLanguage } from '../../lib/i18n';
 
 interface AccountsViewProps {
   uid: string;
@@ -54,6 +55,7 @@ export function AccountsView({
   loadingSample,
   onNotify,
 }: AccountsViewProps) {
+  const { t } = useLanguage();
   const [subTab, setSubTab] = useState<'accounts' | 'contacts'>('accounts');
   const [search, setSearch] = useState('');
   const [selectedAccount, setSelectedAccount] = useState<AccountRecord | null>(null);
@@ -227,7 +229,7 @@ export function AccountsView({
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">Customer 360 Directory</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Accounts & Contacts
+            {t.nav.accounts}
           </h1>
         </div>
         <div className="flex items-center gap-2">

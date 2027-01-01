@@ -297,6 +297,35 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidTeamInvite(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidRequiredString(data.email, 3, 200)
+        && isValidRequiredString(data.displayName, 1, 120)
+        && data.role in ['Revenue Director', 'Account Executive', 'RevOps Lead', 'Service Lead', 'Read-Only Auditor']
+        && data.accessScope in ['Full Workspace', 'Sales & Service', 'Analytics Only', 'Compliance Audit']
+        && data.status in ['Pending', 'Active', 'Revoked']
+        && isValidOptionalString(data.notes, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDataAuditLog(data) {
+      return data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.action in ['Upload', 'Link Fetch', 'Bulk Import', 'Export']
+        && isValidRequiredString(data.format, 1, 40)
+        && isValidRequiredString(data.sourceName, 1, 180)
+        && isValidOptionalString(data.targetEntity, 60)
+        && isValidNumber(data.rowCount, 0, 1000000)
+        && isValidNumber(data.duplicatesHandled, 0, 1000000)
+        && isValidRequiredString(data.actorEmail, 3, 200)
+        && data.actorEmail == request.auth.token.email
+        && data.createdAt is timestamp;
+    }
+
     // /users/{userId} - strictly private PII profile
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
@@ -635,6 +664,42 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isVerifiedUser() && isValidId(msgId) && existing().ownerId == request.auth.uid;
+    }
+
+    // /teamInvites/{inviteId} - strictly Admin-managed team access directory & auditor grants
+    match /teamInvites/{inviteId} {
+      allow get: if isDesignatedAdmin() && isValidId(inviteId) && existing().ownerId == request.auth.uid;
+      allow list: if isDesignatedAdmin() && resource.data.ownerId == request.auth.uid;
+      allow create: if isDesignatedAdmin()
+        && isValidId(inviteId)
+        && incoming().keys().hasAll(['ownerId', 'email', 'displayName', 'role', 'accessScope', 'status', 'notes', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'email', 'displayName', 'role', 'accessScope', 'status', 'notes', 'createdAt', 'updatedAt'])
+        && isValidTeamInvite(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isDesignatedAdmin()
+        && isValidId(inviteId)
+        && isValidTeamInvite(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'accessScope', 'status', 'notes', 'updatedAt']);
+      allow delete: if isDesignatedAdmin() && isValidId(inviteId) && existing().ownerId == request.auth.uid;
+    }
+
+    // /dataAuditLogs/{logId} - strictly Admin-only immutable Data Exchange audit trail
+    match /dataAuditLogs/{logId} {
+      allow get: if isDesignatedAdmin() && isValidId(logId) && existing().ownerId == request.auth.uid;
+      allow list: if isDesignatedAdmin() && resource.data.ownerId == request.auth.uid;
+      allow create: if isDesignatedAdmin()
+        && isValidId(logId)
+        && incoming().keys().hasAll(['ownerId', 'action', 'format', 'sourceName', 'targetEntity', 'rowCount', 'duplicatesHandled', 'actorEmail', 'createdAt'])
+        && incoming().keys().hasOnly(['ownerId', 'action', 'format', 'sourceName', 'targetEntity', 'rowCount', 'duplicatesHandled', 'actorEmail', 'createdAt'])
+        && isValidDataAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

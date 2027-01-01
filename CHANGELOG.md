@@ -3,6 +3,24 @@
 All notable changes to **LedgerLens** are documented in this file.
 Every new feature, bug fix, schema update, or deployment change should be appended under the current version heading.
 
+## [3.0.0] - 2027-01-01
+
+### Added
+- **Team Collaboration, Invites & Read-Only Auditor Access** inside **Settings** (`SettingsView.tsx`), strictly Admin-only (`jamal.ahmed2@gmail.com`) and backed by `/teamInvites/{inviteId}` in Firestore. Allows adding team members and external auditors with role & scope controls, toggling active/revoked status, and deleting entries while preserving strict owner isolation on live records.
+- **Upgraded Admin Data Exchange** (`DataExchangeView.tsx`):
+  - **Visual Column Mapping** with automatic header matching and manual dropdown remapping before import.
+  - **Duplicate Record Detection** flagging matching rows with selectable handling (`skip`, `update`, or `import_all`).
+  - **Real Binary Apache Parquet Export** (`.parquet` via `hyparquet-writer`) for opportunities and individual CRM datasets.
+  - **Immutable Audit Trail** backed by `/dataAuditLogs/{logId}` logging every upload, link fetch, import, and export with one-click **Audit CSV** download.
+- **Expanded Multi-Language Support (11 Languages + RTL)**: Added **Bengali (`bn` — বাংলা)**, **Portuguese (`pt` — Português)**, and **Japanese (`ja` — 日本語)** alongside the existing 8 languages, plus translated primary page headings inside core daily views (`Leads`, `Opportunities`, `Accounts & Contacts`, `Service & Field Ops`, and `Predictive Analytics`).
+- **Global Search Command Palette (`Cmd+K` / `Ctrl+K`)** (`CommandPalette.tsx`) searching across all 18 modules, accounts, contacts, leads, opportunities, cases, campaigns, and quick workspace actions.
+- **One-Click Print / Save PDF Executive Board Report** (`BoardReportModal.tsx`) with live KPIs, pipeline stage distribution bars with exact numeric labels, top 8 opportunities table, and DPDP governance/copyright footer.
+- **Light & Dark Appearance Theme Switcher** (`ThemeToggle.tsx`) persisted in `localStorage` (`ledgerlens_theme`) with Tailwind v4 `@custom-variant dark` and cohesive dark-surface overrides for charts, tables, forms, and cards.
+- **Compact Mobile Field-Rep Density Toggle** (`ledgerlens_compact` in `localStorage`) accessible from the header bar and command palette to tighten spacing and tables for smaller mobile/field screens.
+
+### Security
+- Added strict Admin-only Firestore rules for `/teamInvites` and immutable `/dataAuditLogs` (`update: false`, `delete: false`), validated with ESLint and deployed. Client-side reads only run for verified Admin `jamal.ahmed2@gmail.com`.
+
 ## [2.5.0] - 2027-01-01
 
 ### Added

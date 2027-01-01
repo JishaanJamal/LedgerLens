@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { ThemeToggle, useTheme } from './ThemeToggle';
 import { useLanguage } from '../lib/i18n';
 
 interface SignInScreenProps {
@@ -13,6 +14,7 @@ const OWNER_AVATAR = '/src/assets/images/avatar_executive_user_1798821123423.jpg
 
 export function SignInScreen({ onSignIn, error }: SignInScreenProps) {
   const { t } = useLanguage();
+  const { dark, toggle: toggleTheme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -39,7 +41,8 @@ export function SignInScreen({ onSignIn, error }: SignInScreenProps) {
           <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">{t.signInScreen.predictiveAiNav}</a>
           <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">{t.signInScreen.automationNav}</a>
         </nav>
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <ThemeToggle dark={dark} onToggle={toggleTheme} />
           <LanguageSwitcher />
           <div className="hidden sm:flex items-center gap-2 pr-2 border-r border-slate-200">
             <div className="w-7 h-7 rounded-full overflow-hidden bg-slate-200 border border-slate-200 shrink-0">

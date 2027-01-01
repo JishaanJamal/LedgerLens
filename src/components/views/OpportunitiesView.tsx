@@ -27,6 +27,7 @@ import {
 import { predictDealWithAi } from '../../lib/aiApi';
 import { Modal } from '../ui/Modal';
 import { EmptyState } from '../ui/EmptyState';
+import { useLanguage } from '../../lib/i18n';
 
 interface OpportunitiesViewProps {
   uid: string;
@@ -51,6 +52,7 @@ export function OpportunitiesView({
   loadingSample,
   onNotify,
 }: OpportunitiesViewProps) {
+  const { t } = useLanguage();
   const [viewMode, setViewMode] = useState<'board' | 'table'>('board');
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -182,7 +184,7 @@ export function OpportunitiesView({
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">Active Sales Funnel</p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Opportunities
+            {t.nav.opportunities}
           </h1>
         </div>
         <button
