@@ -1,0 +1,365 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["Admin", "Revenue Director", "Account Executive", "RevOps Lead", "Service Lead"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Customer or prospect company record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "industry": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["Enterprise", "Mid-Market", "Commercial"] },
+        "annualRevenue": { "type": "number" },
+        "healthStatus": { "type": "string", "enum": ["Healthy", "Watch", "At Risk"] },
+        "churnRisk": { "type": "number" },
+        "city": { "type": "string", "maxLength": 80 },
+        "country": { "type": "string", "maxLength": 80 },
+        "website": { "type": "string", "maxLength": 200 },
+        "aiSummary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "industry", "tier", "annualRevenue", "healthStatus", "churnRisk", "city", "country", "website", "aiSummary", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Individual stakeholder linked to an account.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "maxLength": 140 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "influence": { "type": "string", "enum": ["Economic Buyer", "Champion", "Technical Evaluator", "Stakeholder"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountId", "accountName", "firstName", "lastName", "title", "email", "phone", "influence", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Prospective buyer record prior to conversion.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "title": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 200 },
+        "source": { "type": "string", "enum": ["Inbound Web", "Partner Referral", "Executive Event", "Outbound", "Product Trial"] },
+        "status": { "type": "string", "enum": ["New", "Working", "Qualified", "Disqualified"] },
+        "estimatedValue": { "type": "number" },
+        "aiScore": { "type": "number" },
+        "aiRationale": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "company", "title", "email", "source", "status", "estimatedValue", "aiScore", "aiRationale", "createdAt", "updatedAt"]
+    },
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Active sales pipeline opportunity.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "stage": { "type": "string", "enum": ["Qualification", "Discovery", "Proposal", "Negotiation", "Closed Won", "Closed Lost"] },
+        "amount": { "type": "number" },
+        "probability": { "type": "number" },
+        "closeDate": { "type": "string", "maxLength": 20 },
+        "nextStep": { "type": "string", "maxLength": 240 },
+        "dealRisk": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "aiInsight": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountId", "accountName", "name", "stage", "amount", "probability", "closeDate", "nextStep", "dealRisk", "aiInsight", "createdAt", "updatedAt"]
+    },
+    "ServiceCase": {
+      "title": "ServiceCase",
+      "description": "Customer support or escalation ticket.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "maxLength": 128 },
+        "accountName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Escalated", "Resolved"] },
+        "channel": { "type": "string", "enum": ["Email", "Portal", "Phone", "Chat"] },
+        "aiResolutionDraft": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountId", "accountName", "subject", "description", "priority", "status", "channel", "aiResolutionDraft", "createdAt", "updatedAt"]
+    },
+    "WorkflowRule": {
+      "title": "WorkflowRule",
+      "description": "Automated trigger-condition-action workflow definition.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "trigger": { "type": "string", "enum": ["Lead Created", "Deal Stage Changed", "Case Escalated", "Account Health Drop", "Renewal Within 60 Days"] },
+        "conditionField": { "type": "string", "maxLength": 80 },
+        "conditionOperator": { "type": "string", "enum": ["greater_than", "less_than", "equals", "contains"] },
+        "conditionValue": { "type": "string", "maxLength": 120 },
+        "actionType": { "type": "string", "enum": ["Create Follow-Up Task", "Notify Account Owner", "Escalate to VP", "Queue AI Brief", "Update Risk Flag"] },
+        "actionTarget": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "executionCount": { "type": "number" },
+        "lastRunSummary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "trigger", "conditionField", "conditionOperator", "conditionValue", "actionType", "actionTarget", "isActive", "executionCount", "lastRunSummary", "createdAt", "updatedAt"]
+    },
+    "WorkflowLog": {
+      "title": "WorkflowLog",
+      "description": "Historical execution log entry for automated workflows.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workflowId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workflowName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "triggerEvent": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "outcome": { "type": "string", "enum": ["Executed", "Skipped", "Queued Approval"] },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "workflowId", "workflowName", "triggerEvent", "outcome", "details", "createdAt"]
+    },
+    "ForecastSnapshot": {
+      "title": "ForecastSnapshot",
+      "description": "Saved AI predictive revenue forecast snapshot.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "horizon": { "type": "string", "maxLength": 60 },
+        "expectedTotal": { "type": "number" },
+        "bestCaseTotal": { "type": "number" },
+        "conservativeTotal": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "horizon", "expectedTotal", "bestCaseTotal", "conservativeTotal", "summary", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Workspace preferences for currency, fiscal calendar, and AI guardrails.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP"] },
+        "fiscalQuarter": { "type": "string", "maxLength": 20 },
+        "autonomousApprovalThreshold": { "type": "number" },
+        "autoScoreNewLeads": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "currency", "fiscalQuarter", "autonomousApprovalThreshold", "autoScoreNewLeads", "updatedAt"]
+    },
+    "ReleaseSnapshot": {
+      "title": "ReleaseSnapshot",
+      "description": "Versioned release snapshot supporting one-click rollback.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionTag": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "notes": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["Active", "Previous", "Rolled Back"] },
+        "accountsCount": { "type": "number" },
+        "leadsCount": { "type": "number" },
+        "opportunitiesCount": { "type": "number" },
+        "casesCount": { "type": "number" },
+        "workflowsCount": { "type": "number" },
+        "pipelineValue": { "type": "number" },
+        "openCasesCount": { "type": "number" },
+        "avgChurnRisk": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "versionTag", "title", "notes", "status", "accountsCount", "leadsCount", "opportunitiesCount", "casesCount", "workflowsCount", "pipelineValue", "openCasesCount", "avgChurnRisk", "createdAt", "updatedAt"]
+    },
+    "IncidentReport": {
+      "title": "IncidentReport",
+      "description": "Logged issue paired with AI root cause, areas of opportunity, focus metrics, and insights.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "releaseVersion": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "area": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "rootCause": { "type": "string", "maxLength": 1200 },
+        "areasOfOpportunity": { "type": "string", "maxLength": 2000 },
+        "focusMetricsSummary": { "type": "string", "maxLength": 2000 },
+        "insights": { "type": "string", "maxLength": 2000 },
+        "customerNotice": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Open", "Mitigated", "Rolled Back"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "releaseVersion", "title", "severity", "area", "description", "rootCause", "areasOfOpportunity", "focusMetricsSummary", "insights", "customerNotice", "status", "createdAt", "updatedAt"]
+    },
+    "CampaignItem": {
+      "title": "CampaignItem",
+      "description": "Marketing campaign, customer journey, commerce order, or loyalty program record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleType": { "type": "string", "enum": ["Campaign", "Journey", "Order", "Loyalty"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "channel": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Draft", "Active", "Paused", "Completed"] },
+        "budgetOrAmount": { "type": "number" },
+        "metricValue": { "type": "number" },
+        "metricLabel": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "moduleType", "name", "channel", "status", "budgetOrAmount", "metricValue", "metricLabel", "notes", "createdAt", "updatedAt"]
+    },
+    "FieldOpItem": {
+      "title": "FieldOpItem",
+      "description": "Territory, channel partner, knowledge article, or field service work order.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleType": { "type": "string", "enum": ["Territory", "Partner", "Article", "WorkOrder"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "regionOrCategory": { "type": "string", "maxLength": 80 },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Active", "Scheduled", "Draft", "Completed"] },
+        "targetValue": { "type": "number" },
+        "details": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "moduleType", "name", "regionOrCategory", "ownerName", "status", "targetValue", "details", "createdAt", "updatedAt"]
+    },
+    "PlatformItem": {
+      "title": "PlatformItem",
+      "description": "Autonomous AI agent, custom low-code object, or external integration connector.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "moduleType": { "type": "string", "enum": ["Agent", "CustomObject", "Integration"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Connected", "Pending"] },
+        "configSummary": { "type": "string", "maxLength": 1200 },
+        "runsCount": { "type": "number" },
+        "lastOutput": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "moduleType", "name", "category", "status", "configSummary", "runsCount", "lastOutput", "createdAt", "updatedAt"]
+    },
+    "ChannelMessage": {
+      "title": "ChannelMessage",
+      "description": "Internal team collaboration message linked to a CRM record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channel": { "type": "string", "enum": ["general", "deal-desk", "escalations", "marketing-ops"] },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recordRef": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "channel", "senderName", "recordRef", "body", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents owned strictly by userId."
+    },
+    "/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "CRM accounts scoped by ownerId."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "CRM contacts scoped by ownerId."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "CRM leads scoped by ownerId."
+    },
+    "/opportunities/{opportunityId}": {
+      "schema": { "$ref": "#/entities/Opportunity" },
+      "description": "Sales pipeline opportunities scoped by ownerId."
+    },
+    "/cases/{caseId}": {
+      "schema": { "$ref": "#/entities/ServiceCase" },
+      "description": "Customer service cases scoped by ownerId."
+    },
+    "/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/WorkflowRule" },
+      "description": "Automated workflow definitions scoped by ownerId."
+    },
+    "/workflowLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkflowLog" },
+      "description": "Immutable execution logs for workflow simulations and runs."
+    },
+    "/forecasts/{forecastId}": {
+      "schema": { "$ref": "#/entities/ForecastSnapshot" },
+      "description": "Saved predictive analytics snapshots scoped by ownerId."
+    },
+    "/settings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User workspace preferences owned strictly by userId."
+    },
+    "/releases/{releaseId}": {
+      "schema": { "$ref": "#/entities/ReleaseSnapshot" },
+      "description": "Versioned release snapshots supporting one-click rollback."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/IncidentReport" },
+      "description": "Incident diagnostic reports with opportunity areas and focus metrics."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/CampaignItem" },
+      "description": "Marketing campaigns, journeys, commerce orders, and loyalty records."
+    },
+    "/fieldOps/{itemId}": {
+      "schema": { "$ref": "#/entities/FieldOpItem" },
+      "description": "Territories, channel partners, knowledge base articles, and field work orders."
+    },
+    "/customObjects/{objId}": {
+      "schema": { "$ref": "#/entities/PlatformItem" },
+      "description": "Agentforce agents, custom low-code objects, and integrations."
+    },
+    "/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChannelMessage" },
+      "description": "Internal CRM-linked collaboration messages."
+    }
+  }
+}

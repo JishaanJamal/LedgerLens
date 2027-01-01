@@ -1,11 +1,67 @@
-<div align="center">
+# LedgerLens
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+LedgerLens is an end-to-end enterprise customer relationship management platform combining sales pipelines, Customer 360 accounts, service cloud case management, automated workflow orchestration, AI predictive analytics, near-future revenue tools, and built-in release rollback & incident diagnostics.
 
-  <h1>Built with AI Studio</h2>
+## Core Capabilities
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Sales Cloud**: Command Home dashboard, Leads with AI conversion scoring and atomic conversion, Opportunities Kanban/table pipeline with AI deal-risk reviews, Customer 360 Accounts & Contacts, and **Territories & Channel Partners** quota management.
+- **Service Cloud**: Case management with AI resolution drafts, **Omnichannel Routing** queue (`Email`, `Portal`, `Phone`, `Chat`), searchable **Self-Service Knowledge Base**, and **Field Service** technician work order scheduling.
+- **Marketing & Commerce Cloud**: **Campaigns & Journeys**, B2B/B2C **E-Commerce Orders**, and **Loyalty Programs** tracking alongside core pipeline records.
+- **AI & Automation**: **Agentforce** autonomous AI agents executing against live CRM data under approval guardrails, plus the **Workflow Engine** with AI natural-language rule generation, simulation runner, and immutable audit logs.
+- **Analytics, Data 360 & Collaboration**: Quarterly AI revenue forecasting, **Custom Report Builder**, unified **Data 360 Customer Profile**, Ask Revenue Analyst Q&A, and Slack-style **Team Channels** linked to CRM records.
+- **Platform, Customization & Security**: Low-code **Custom Objects** builder, **AppExchange & Integrations** connector registry, **Enterprise Security** RBAC matrix & field-level controls, plus **Coming Features (Horizon Lab)**.
+- **Explorer & ROI Hub**: Structured learning and buying guide organized **By Role / Career Path** (Admin, Developer, Business Analyst), **By Product Cloud** (Sales, Service, Marketing / Data 360 / Agentforce), and **By Use Case** (Interview & Certification Prep, Business Evaluation ROI Calculator, and Starter vs. Pro vs. Enterprise vs. Unlimited Edition Comparison).
+- **Releases, Rollback & Incident Insights**: Create versioned release snapshots, download full JSON backups, roll back instantly to a prior stable version, and run AI-powered issue diagnostics highlighting root causes, areas of opportunity, focus metrics, and actionable insights.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Documentation Index
 
-</div>
+| File | Purpose |
+| --- | --- |
+| [CHANGELOG.md](./CHANGELOG.md) | Living chronological log of all releases, features, and fixes |
+| [INSTALL.md](./INSTALL.md) | One-command setup scripts for macOS/Linux and Windows |
+| [DEPLOYMENT.md](./DEPLOYMENT.md) | Cloud & server deployment blueprints (Cloud Run, Docker, Render, Railway, Fly.io) |
+| [ROLLBACK.md](./ROLLBACK.md) | Version snapshot, rollback procedure, incident analysis, and key recovery metrics |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System architecture, API endpoints, database collections, and security model |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Local development workflow, validation checks, and documentation update standards |
+| [security_spec.md](./security_spec.md) | Firestore security invariants and adversarial payload checks |
+
+## Quick Start (One Command)
+
+### macOS / Linux
+```bash
+bash scripts/install-mac.sh
+```
+
+### Windows (PowerShell)
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-windows.ps1
+```
+
+See [INSTALL.md](./INSTALL.md) for prerequisite checks, curl/iwr one-liners, and troubleshooting.
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and supply your runtime values:
+
+```env
+GEMINI_API_KEY="your-gemini-api-key"
+APP_URL="http://localhost:3000"
+PORT=3000
+```
+
+## Production Build & Run
+
+```bash
+npm install
+npm run build
+npx tsx server.ts
+```
+
+Or deploy anywhere using the included [Dockerfile](./Dockerfile), [docker-compose.yml](./docker-compose.yml), [render.yaml](./render.yaml), [railway.json](./railway.json), or [fly.toml](./fly.toml). See [DEPLOYMENT.md](./DEPLOYMENT.md) for step-by-step cloud guides.
+
+## Version & Rollback Guarantee
+
+Every major change is recorded in [CHANGELOG.md](./CHANGELOG.md). Inside the application, navigate to **Releases & Rollback** to:
+1. Snapshot your current CRM workspace before major changes or rollouts.
+2. Restore/roll back to any previous stable release point in one click.
+3. Log any issue to receive AI-identified **areas of opportunity**, **focus metrics**, **insights**, and a customer notice draft.

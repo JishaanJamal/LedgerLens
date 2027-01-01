@@ -1,0 +1,6 @@
+{
+  "name": "Meridian CRM",
+  "description": "End-to-end enterprise CRM platform featuring sales pipelines, customer 360 accounts, service cloud cases, AI predictive analytics, automated workflow orchestration, and near-future revenue capabilities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

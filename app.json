@@ -1,0 +1,25 @@
+{
+  "name": "Meridian CRM",
+  "description": "End-to-end enterprise CRM platform with AI predictive analytics, automated workflows, release rollback, and incident diagnostics.",
+  "keywords": ["crm", "sales", "ai", "analytics", "workflow", "rollback"],
+  "stack": "container",
+  "env": {
+    "NODE_ENV": {
+      "description": "Runtime mode",
+      "value": "production"
+    },
+    "GEMINI_API_KEY": {
+      "description": "Gemini API key for predictive analytics, workflow generation, and incident insights",
+      "required": true
+    },
+    "APP_URL": {
+      "description": "Public URL of the deployed application",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  }
+}

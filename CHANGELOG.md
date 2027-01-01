@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to **Meridian CRM** are documented in this file.
+Every new feature, bug fix, schema update, or deployment change should be appended under the current version heading.
+
+## [2.2.0] - 2027-01-01
+
+### Changed
+- Rebranded application UI, page title, OpenGraph metadata, CSV exports, and documentation from Meridian CRM to **LedgerLens**.
+- Added **Jamal Ahmed** (`jamal.ahmed2@gmail.com`) with portrait avatar and **Admin** role badge in the top header and Sign-In screen.
+- Added `'Admin'` to `UserRole` and hardened `firestore.rules` + `firebase-blueprint.json` so only verified `jamal.ahmed2@gmail.com` can hold or assign Admin privileges.
+- Added persistent copyright footer across every page: `@ All rights reserved to Jamal Ahmed - jamal.ahmed2@gmail.com`.
+
+## [2.1.0] - 2027-01-01
+
+### Added
+- **Explorer & ROI Hub** (`HubView.tsx`) accessible under Platform & Governance with three interactive dimensions:
+  - **By Role / Career Path**: Guided tracks for Salesforce Admin, Developer (including Apex trigger handler reference), and Business Analyst / Consultant with live CRM hands-on labs and persistent skill checklists (`localStorage`).
+  - **By Product Cloud**: Deep-dive maps for Sales Cloud, Service Cloud, and Marketing / Data 360 / Agentforce wired to live workspace record counts and one-click module launchers.
+  - **By Use Case**: 4-week Interview & Certification Prep roadmap with expandable Q&A, interactive **Business Evaluation & ROI Calculator** (seats, edition benchmarks, pipeline uplift, payback period), and side-by-side **Edition Comparison** matrix (Starter vs. Pro Suite vs. Enterprise vs. Unlimited).
+
+## [2.0.0] - 2027-01-01
+
+### Added
+- **Sales Cloud Coverage**: New **Territories & Partners** workspace (`PartnersView.tsx`) tracking regional sales territories, revenue quotas, resellers, and channel partner commits.
+- **Service Cloud Expansion**: Upgraded **Service & Field Ops** (`CasesView.tsx`) with tabbed **Omnichannel Routing** (Email, Portal, Phone, Chat unified queue), searchable **Self-Service Knowledge Base** articles, and **Field Service Management** work order scheduling.
+- **Marketing & Commerce Cloud**: New **Campaigns, Journeys & Commerce** workspace (`MarketingView.tsx`) covering multi-channel campaigns, customer journeys, B2B/B2C e-commerce orders, and loyalty programs.
+- **Agentforce Autonomous AI Agents**: New **Agentforce** view (`AgentsView.tsx`) backed by `POST /api/ai/agent-run` executing autonomous agents (Lead Qualifier, Support Triage, Renewal Defense, or custom agents) against live CRM data under human-in-the-loop approval guardrails.
+- **Analytics, Data 360 & Collaboration**: Upgraded **Analytics & Data 360** (`AnalyticsView.tsx`) with a dynamic **Custom Report Builder** and unified **Data 360 Customer Profile** merging Accounts, Contacts, Opportunities, Cases, Orders, and Messages. Added Slack-style **Team Channels** (`CollaborationView.tsx`) with record linking.
+- **Platform, Customization & Security**: New **Platform Builder** (`PlatformView.tsx`) featuring a low-code **Custom Objects** designer, **AppExchange & Integrations** connector registry, and **Enterprise Security** RBAC matrix with field-level privacy controls.
+- New Firestore collections `/campaigns/{campaignId}`, `/fieldOps/{itemId}`, `/customObjects/{objId}`, and `/messages/{msgId}` added to `firebase-blueprint.json` and hardened in `firestore.rules` (ESLint verified and deployed).
+
+### Changed
+- Reorganized `Sidebar.tsx` and `App.tsx` navigation into **Sales & Service**, **Marketing, AI & Data**, and **Platform & Governance** pillars across 15 total modules.
+
+## [1.2.0] - 2027-01-01
+
+### Added
+- Complete Markdown documentation suite: `README.md`, `CHANGELOG.md`, `ARCHITECTURE.md`, `DEPLOYMENT.md`, `INSTALL.md`, `ROLLBACK.md`, and `CONTRIBUTING.md`.
+- One-command download/setup installers for macOS/Linux (`scripts/install-mac.sh`) and Windows (`scripts/install-windows.ps1`).
+- Multi-cloud one-click deployment configurations: `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `render.yaml`, `railway.json`, `fly.toml`, and `app.json`.
+- **Releases & Rollback** workspace view featuring:
+  - Release snapshot creation and one-click rollback with downloadable/restorable JSON workspace backups.
+  - One-command macOS and Windows download copy tools plus cloud deployment blueprints and live server health checks.
+  - Built-in Documentation & Changelog reader powered by an allowlisted `/api/docs/:name` endpoint.
+  - **AI Incident & Opportunity Diagnostics** (`/api/ai/analyze-incident`) identifying root cause, areas of opportunity, priority focus metrics with target thresholds, recovery insights, and a customer notice draft.
+- New Firestore collections `/releases/{releaseId}` and `/incidents/{incidentId}` protected by owner-scoped security rules and synced with `firebase-blueprint.json`.
+
+### Changed
+- Updated `server.ts` to expose `/api/docs`, `/api/docs/:name`, `/api/scripts/:name`, and `/api/ai/analyze-incident`.
+
+## [1.1.0] - 2027-01-01
+
+### Fixed
+- Fixed Firestore `Missing or insufficient permissions.` error during explicit sample data seeding (`src/lib/sampleData.ts`) caused by spreading an extra `id` field into contact, lead, opportunity, case, and workflow documents rejected by strict `keys().hasOnly(...)` security rules.
+- Replaced single-document missing-ID `getDoc` sentinel check with an owner-scoped `getDocs` query so repeat clicks on **Load Enterprise Sample Data** exit cleanly with an informational toast.
+
+## [1.0.0] - 2027-01-01
+
+### Added
+- Initial full-stack release of **Meridian CRM** (React 19, Vite 8, Tailwind CSS v4, Express, TypeScript, Firebase Auth & Firestore, Gemini Interactions API).
+- Core CRM modules: Command Home dashboard, Leads with AI predictive conversion scoring & atomic conversion, Opportunities Kanban/Table pipeline with AI deal-risk reviews, Customer 360 Accounts & Contacts with churn forecasts, and Service Cloud Cases with AI resolution drafting.
+- Workflow Automation Engine with visual trigger-condition-action rules, AI natural-language rule generator, live simulation runner, and immutable execution audit logs.
+- Predictive Analytics Studio with Recharts quarterly scenario forecasting, churn exposure chart, saved forecast snapshots, and Ask Revenue Analyst Q&A.
+- Coming Features (Horizon Lab): autonomous call transcript extraction, territory & quota attainment simulator, hybrid usage-based CPQ calculator, and buyer intent signal routing.
+- Hardened Firestore security rules across all 10 initial collections with zero-trust `ownerId` isolation, server timestamp enforcement, and ESLint security validation.
