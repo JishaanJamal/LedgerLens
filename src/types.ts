@@ -13,6 +13,8 @@ export type NavTab =
   | 'analytics'
   | 'collaboration'
   | 'platform'
+  | 'compliance'
+  | 'data-exchange'
   | 'hub'
   | 'horizon'
   | 'releases'

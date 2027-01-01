@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import dns from 'node:dns/promises';
+import net from 'node:net';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 
@@ -654,6 +656,186 @@ app.get('/api/scripts/:name', (req: Request, res: Response) => {
   res.setHeader('Content-Type', entry.contentType);
   res.setHeader('Content-Disposition', `attachment; filename="${entry.file}"`);
   res.send(fs.readFileSync(fullPath, 'utf-8'));
+});
+
+// Safe public URL fetch for Admin Data Exchange link imports
+const MAX_LINK_BYTES = 5 * 1024 * 1024; // 5 MB cap
+
+function isBlockedIpv4(ip: string): boolean {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // carrier-grade NAT
+  if (a === 169 && b === 254) return true; // link-local / cloud metadata
+  if (a === 172 && b >= 16 && b <= 31) return true; // private RFC1918
+  if (a === 192 && b === 168) return true; // private RFC1918
+  if (a === 192 && b === 0 && (parts[2] === 0 || parts[2] === 2)) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true; // benchmarking
+  if (a >= 224) return true; // multicast / reserved
+  return false;
+}
+
+function isBlockedIp(rawIp: string): boolean {
+  const ip = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  const version = net.isIP(ip);
+  if (version === 4) return isBlockedIpv4(ip);
+  if (version === 6) {
+    if (ip === '::' || ip === '::1') return true;
+    // Handle IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1)
+    if (ip.startsWith('::ffff:')) {
+      const tail = ip.slice(7);
+      if (net.isIP(tail) === 4) return isBlockedIpv4(tail);
+      return true;
+    }
+    if (ip.startsWith('fc') || ip.startsWith('fd')) return true; // unique local
+    if (ip.startsWith('fe8') || ip.startsWith('fe9') || ip.startsWith('fea') || ip.startsWith('feb')) return true; // link-local
+    if (ip.startsWith('ff')) return true; // multicast
+    return false;
+  }
+  return true;
+}
+
+function isBlockedHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!host) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host === 'metadata.google.internal' ||
+    host === 'metadata'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+const fetchLinkSchema = z.object({
+  url: z.string().trim().url().max(2000),
+});
+
+app.post('/api/data/fetch-link', async (req: Request, res: Response) => {
+  const parsed = fetchLinkSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please enter a valid http:// or https:// link.' });
+    return;
+  }
+
+  let target: URL;
+  try {
+    target = new URL(parsed.data.url);
+  } catch {
+    res.status(400).json({ error: 'Invalid URL format.' });
+    return;
+  }
+
+  if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+    res.status(400).json({ error: 'Only public http:// and https:// links are allowed.' });
+    return;
+  }
+
+  if (target.username || target.password) {
+    res.status(400).json({ error: 'Links containing embedded credentials are not allowed.' });
+    return;
+  }
+
+  const host = target.hostname.replace(/^\[|\]$/g, '');
+  if (isBlockedHostname(host)) {
+    res.status(400).json({ error: 'Internal or private network links are blocked.' });
+    return;
+  }
+
+  try {
+    if (net.isIP(host)) {
+      if (isBlockedIp(host)) {
+        res.status(400).json({ error: 'Private or local addresses are not allowed.' });
+        return;
+      }
+    } else {
+      const addresses = await dns.lookup(host, { all: true });
+      if (!addresses.length || addresses.some((entry) => isBlockedIp(entry.address))) {
+        res.status(400).json({ error: 'This link resolves to a restricted or private address.' });
+        return;
+      }
+    }
+
+    const upstream = await fetch(target.toString(), {
+      method: 'GET',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        'User-Agent': 'LedgerLens-DataExchange/2.4',
+        Accept: 'application/json, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/zip, application/octet-stream, text/plain, */*',
+      },
+    });
+
+    if (!upstream.ok) {
+      res.status(502).json({ error: `Remote server returned HTTP ${upstream.status}.` });
+      return;
+    }
+
+    const declaredLength = Number(upstream.headers.get('content-length') || 0);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_LINK_BYTES) {
+      res.status(413).json({ error: 'Remote file exceeds the 5 MB limit.' });
+      return;
+    }
+
+    const reader = upstream.body?.getReader();
+    const chunks: Uint8Array[] = [];
+    let totalBytes = 0;
+
+    if (reader) {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          totalBytes += value.byteLength;
+          if (totalBytes > MAX_LINK_BYTES) {
+            await reader.cancel();
+            res.status(413).json({ error: 'Remote file exceeds the 5 MB limit.' });
+            return;
+          }
+          chunks.push(value);
+        }
+      }
+    } else {
+      const arr = new Uint8Array(await upstream.arrayBuffer());
+      if (arr.byteLength > MAX_LINK_BYTES) {
+        res.status(413).json({ error: 'Remote file exceeds the 5 MB limit.' });
+        return;
+      }
+      chunks.push(arr);
+      totalBytes = arr.byteLength;
+    }
+
+    const merged = Buffer.concat(chunks.map((c) => Buffer.from(c)));
+    const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+    const disposition = upstream.headers.get('content-disposition') || '';
+    const matchName = disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+    const pathName = target.pathname.split('/').filter(Boolean).pop() || 'imported-data';
+    const safeFilename = (matchName?.[1] ? decodeURIComponent(matchName[1]) : pathName).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'imported-data';
+
+    res.json({
+      filename: safeFilename,
+      contentType,
+      sizeBytes: totalBytes,
+      encoding: 'base64',
+      dataBase64: merged.toString('base64'),
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to fetch link.';
+    if (msg.toLowerCase().includes('redirect')) {
+      res.status(400).json({ error: 'Redirecting links are blocked for safety. Please use a direct file link.' });
+      return;
+    }
+    if (msg.toLowerCase().includes('timeout') || msg.toLowerCase().includes('abort')) {
+      res.status(504).json({ error: 'Fetching the link timed out after 8 seconds.' });
+      return;
+    }
+    res.status(502).json({ error: 'Could not retrieve data from that public link.' });
+  }
 });
 
 async function startServer() {

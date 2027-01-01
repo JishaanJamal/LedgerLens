@@ -12,6 +12,8 @@ import {
   LineChart,
   MessageSquare,
   Boxes,
+  ShieldCheck,
+  Database,
   GraduationCap,
   Compass,
   Settings,
@@ -79,6 +81,8 @@ export function Sidebar({
     {
       label: 'Platform & Governance',
       items: [
+        { id: 'compliance', title: 'Safety & Compliance', icon: ShieldCheck },
+        { id: 'data-exchange', title: 'Data Exchange (Admin)', icon: Database },
         { id: 'platform', title: 'Platform Builder', icon: Boxes },
         { id: 'hub', title: 'Explorer & ROI Hub', icon: GraduationCap },
         { id: 'horizon', title: 'Coming Features', icon: Compass },

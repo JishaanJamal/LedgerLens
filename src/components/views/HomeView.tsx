@@ -4,6 +4,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -279,7 +280,7 @@ export function HomeView({
           </div>
           <div className="flex-1 min-h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics.stageData} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
+              <BarChart data={metrics.stageData} margin={{ top: 24, right: 12, left: 4, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis
                   dataKey="stage"
@@ -306,6 +307,12 @@ export function HomeView({
                   {metrics.stageData.map((entry) => (
                     <Cell key={entry.stage} fill={STAGE_COLORS[entry.stage] || '#2563eb'} />
                   ))}
+                  <LabelList
+                    dataKey="value"
+                    position="top"
+                    formatter={(val: unknown) => formatCurrency(Number(val) || 0, currency, true)}
+                    style={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }}
+                  />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

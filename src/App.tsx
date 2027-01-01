@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { Menu, RefreshCw, X } from 'lucide-react';
+import { Menu, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import { ensureUserProfile, loadAllCrmData } from './lib/crmService';
 import { seedEnterpriseSampleData } from './lib/sampleData';
@@ -38,6 +38,8 @@ import { WorkflowsView } from './components/views/WorkflowsView';
 import { AnalyticsView } from './components/views/AnalyticsView';
 import { CollaborationView } from './components/views/CollaborationView';
 import { PlatformView } from './components/views/PlatformView';
+import { ComplianceView } from './components/views/ComplianceView';
+import { DataExchangeView } from './components/views/DataExchangeView';
 import { HubView } from './components/views/HubView';
 import { HorizonView } from './components/views/HorizonView';
 import { ReleasesView } from './components/views/ReleasesView';
@@ -56,6 +58,8 @@ const TAB_TITLES: Record<NavTab, string> = {
   analytics: 'Analytics & Data 360',
   collaboration: 'Team Channels',
   platform: 'Platform Builder',
+  compliance: 'Safety, Security & Compliance',
+  'data-exchange': 'Data Exchange (Admin)',
   hub: 'Explorer & ROI Hub',
   horizon: 'Coming Features',
   releases: 'Releases & Rollback',
@@ -269,7 +273,19 @@ function WorkspaceApp() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <button
+              onClick={() => setActiveTab('compliance')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === 'compliance'
+                  ? 'bg-slate-900 border-slate-900 text-white'
+                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="hidden md:inline">Safety & Security · DPDP</span>
+              <span className="md:hidden">Security</span>
+            </button>
             <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
               {settings.fiscalQuarter} · {settings.currency}
             </span>
@@ -280,7 +296,7 @@ function WorkspaceApp() {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-              <span>Sync</span>
+              <span className="hidden sm:inline">Sync</span>
             </button>
             <div className="flex items-center gap-2 pl-3 border-l border-slate-200 shrink-0">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-200 shrink-0">
@@ -474,6 +490,29 @@ function WorkspaceApp() {
                 cases: cases.length,
                 workflows: workflows.length,
               }}
+              onRefresh={handleRefresh}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === 'compliance' && (
+            <ComplianceView onNavigate={setActiveTab} onNotify={notify} />
+          )}
+
+          {activeTab === 'data-exchange' && (
+            <DataExchangeView
+              uid={firebaseUser.uid}
+              profile={profile}
+              accounts={accounts}
+              contacts={contacts}
+              leads={leads}
+              opportunities={opportunities}
+              cases={cases}
+              workflows={workflows}
+              campaigns={campaigns}
+              fieldOps={fieldOps}
+              platformItems={platformItems}
+              messages={messages}
               onRefresh={handleRefresh}
               onNotify={notify}
             />

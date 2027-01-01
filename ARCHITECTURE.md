@@ -13,21 +13,22 @@ Browser (React 19 + Tailwind CSS v4 + Recharts)
               ├── /api/health               (Cloud readiness & liveness probe)
               ├── /api/ai/*                 (Gemini Interactions API via gemini-helium)
               ├── /api/docs & /api/docs/:name (Allowlisted live Markdown docs reader)
-              └── /api/scripts/:name        (Downloadable macOS / Windows installers)
+              ├── /api/scripts/:name        (Downloadable macOS / Windows installers)
+              └── /api/data/fetch-link      (Public-only URL dataset fetcher, 5 MB / 8s cap)
 ```
 
 ## Directory Structure
 
 | Path | Responsibility |
 | --- | --- |
-| `server.ts` | Express server entry point, Zod input validation, Gemini routes, docs/script endpoints |
+| `server.ts` | Express server entry point, Zod input validation, Gemini routes, docs/script endpoints, safe public link fetcher |
 | `src/App.tsx` | Auth readiness gate, sidebar shell, navigation state, workspace sync, toast feedback |
 | `src/types.ts` | Shared TypeScript interfaces, enums, stage probabilities, currency formatter |
 | `src/lib/firebase.ts` | Firebase SDK initialization (explicit `firestoreDatabaseId`), `handleFirestoreError`, `testConnection` |
 | `src/lib/crmService.ts` | Typed Firestore CRUD operations, payload clamping, batch lead conversion, release/incident persistence |
 | `src/lib/aiApi.ts` | Client wrapper for all `/api/ai/*` endpoints |
 | `src/lib/sampleData.ts` | Explicit user-triggered sample dataset seeder |
-| `src/components/views/*` | Modular workspace screens (`HomeView`, `LeadsView`, `OpportunitiesView`, `AccountsView`, `PartnersView`, `CasesView`, `MarketingView`, `AgentsView`, `WorkflowsView`, `AnalyticsView`, `CollaborationView`, `PlatformView`, `HubView`, `HorizonView`, `ReleasesView`, `SettingsView`) |
+| `src/components/views/*` | Modular workspace screens (`HomeView`, `LeadsView`, `OpportunitiesView`, `AccountsView`, `PartnersView`, `CasesView`, `MarketingView`, `AgentsView`, `WorkflowsView`, `AnalyticsView`, `CollaborationView`, `PlatformView`, `ComplianceView`, `DataExchangeView`, `HubView`, `HorizonView`, `ReleasesView`, `SettingsView`) |
 | `firestore.rules` | Zero-trust Firestore security rules enforcing owner isolation, strict schema keys, and server timestamps |
 | `firebase-blueprint.json` | Intermediate representation defining every Firestore entity and collection path |
 | `scripts/*` | One-command installers for macOS/Linux and Windows |

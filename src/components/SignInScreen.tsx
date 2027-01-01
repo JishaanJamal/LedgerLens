@@ -31,10 +31,10 @@ export function SignInScreen({ onSignIn, error }: SignInScreenProps) {
           LedgerLens
         </span>
         <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600">
+          <a href="#security-compliance" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Safety & Security</a>
           <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Sales Pipeline</a>
           <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Predictive AI</a>
           <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Automation</a>
-          <a href="#platform" className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0">Horizon Roadmap</a>
         </nav>
         <div className="flex items-center gap-3 shrink-0">
           <div className="hidden sm:flex items-center gap-2 pr-2 border-r border-slate-200">
@@ -67,6 +67,22 @@ export function SignInScreen({ onSignIn, error }: SignInScreenProps) {
           </button>
         </div>
       </header>
+
+      {/* Top Safety, Security & Global Compliance strip */}
+      <div
+        id="security-compliance"
+        className="w-full bg-white border-b border-slate-200/80"
+      >
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            IT Safety & Security Controls
+          </span>
+          <span className="text-slate-500">
+            DPDP Act 2023 (India) · GDPR (EU) · CCPA / CPRA · UK GDPR · SG PDPA · LGPD · PIPEDA · AU APPs · ISO 27001 / SOC 2 Readiness
+          </span>
+        </div>
+      </div>
 
       {/* Main split hero */}
       <main id="platform" className="flex-1 w-full max-w-7xl mx-auto px-6 lg:px-10 py-12 lg:py-16 grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">

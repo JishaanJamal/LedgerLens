@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -285,20 +286,39 @@ export function AnalyticsView({
             {customReportData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 {reportChartType === 'bar' ? (
-                  <BarChart data={customReportData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
+                  <BarChart data={customReportData} margin={{ top: 24, right: 20, left: 8, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
                     <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => reportEntity === 'cases' ? String(v) : formatCurrency(Number(v), currency, true)} />
                     <Tooltip formatter={(val: unknown) => reportEntity === 'cases' ? String(val) : formatCurrency(Number(val), currency)} />
-                    <Bar dataKey="value" fill="#1d4ed8" radius={[4, 4, 0, 0]} maxBarSize={48} />
+                    <Bar dataKey="value" fill="#1d4ed8" radius={[4, 4, 0, 0]} maxBarSize={48}>
+                      <LabelList
+                        dataKey="value"
+                        position="top"
+                        formatter={(val: unknown) =>
+                          reportEntity === 'cases' ? String(val ?? 0) : formatCurrency(Number(val) || 0, currency, true)
+                        }
+                        style={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }}
+                      />
+                    </Bar>
                   </BarChart>
                 ) : (
-                  <AreaChart data={customReportData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
+                  <AreaChart data={customReportData} margin={{ top: 24, right: 24, left: 8, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
                     <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => reportEntity === 'cases' ? String(v) : formatCurrency(Number(v), currency, true)} />
                     <Tooltip formatter={(val: unknown) => reportEntity === 'cases' ? String(val) : formatCurrency(Number(val), currency)} />
-                    <Area type="monotone" dataKey="value" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.14} strokeWidth={2} />
+                    <Area type="monotone" dataKey="value" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.14} strokeWidth={2} dot={{ r: 3, fill: '#1d4ed8' }}>
+                      <LabelList
+                        dataKey="value"
+                        position="top"
+                        offset={8}
+                        formatter={(val: unknown) =>
+                          reportEntity === 'cases' ? String(val ?? 0) : formatCurrency(Number(val) || 0, currency, true)
+                        }
+                        style={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }}
+                      />
+                    </Area>
                   </AreaChart>
                 )}
               </ResponsiveContainer>
@@ -457,14 +477,38 @@ export function AnalyticsView({
           </div>
           <div className="flex-1 min-h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={activeChartData} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
+              <AreaChart data={activeChartData} margin={{ top: 24, right: 24, left: 6, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                 <XAxis dataKey="month" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => formatCurrency(Number(v), currency, true)} />
                 <Tooltip formatter={(val: unknown) => formatCurrency(Number(val), currency)} />
-                <Area type="monotone" dataKey="bestCase" name="Best Case" stroke="#16a34a" fill="#16a34a" fillOpacity={0.08} strokeWidth={2} />
-                <Area type="monotone" dataKey="expected" name="Expected" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.12} strokeWidth={2} />
-                <Area type="monotone" dataKey="conservative" name="Conservative" stroke="#64748b" fill="#64748b" fillOpacity={0.06} strokeWidth={1.5} />
+                <Area type="monotone" dataKey="bestCase" name="Best Case" stroke="#16a34a" fill="#16a34a" fillOpacity={0.08} strokeWidth={2} dot={{ r: 3, fill: '#16a34a' }}>
+                  <LabelList
+                    dataKey="bestCase"
+                    position="top"
+                    offset={8}
+                    formatter={(val: unknown) => formatCurrency(Number(val) || 0, currency, true)}
+                    style={{ fill: '#15803d', fontSize: 10.5, fontWeight: 600 }}
+                  />
+                </Area>
+                <Area type="monotone" dataKey="expected" name="Expected" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.12} strokeWidth={2} dot={{ r: 3, fill: '#1d4ed8' }}>
+                  <LabelList
+                    dataKey="expected"
+                    position="top"
+                    offset={6}
+                    formatter={(val: unknown) => formatCurrency(Number(val) || 0, currency, true)}
+                    style={{ fill: '#1d4ed8', fontSize: 10.5, fontWeight: 600 }}
+                  />
+                </Area>
+                <Area type="monotone" dataKey="conservative" name="Conservative" stroke="#64748b" fill="#64748b" fillOpacity={0.06} strokeWidth={1.5} dot={{ r: 2.5, fill: '#64748b' }}>
+                  <LabelList
+                    dataKey="conservative"
+                    position="bottom"
+                    offset={6}
+                    formatter={(val: unknown) => formatCurrency(Number(val) || 0, currency, true)}
+                    style={{ fill: '#475569', fontSize: 10, fontWeight: 500 }}
+                  />
+                </Area>
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -478,12 +522,19 @@ export function AnalyticsView({
           <div className="flex-1 min-h-[260px]">
             {churnChartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={churnChartData} layout="vertical" margin={{ top: 4, right: 16, left: 10, bottom: 4 }}>
+                <BarChart data={churnChartData} layout="vertical" margin={{ top: 4, right: 44, left: 10, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                   <XAxis type="number" domain={[0, 100]} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="name" width={110} tick={{ fill: '#334155', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip formatter={(val: unknown) => [`${val}%`, 'Churn Risk']} />
-                  <Bar dataKey="churnRisk" fill="#d97706" radius={[0, 4, 4, 0]} maxBarSize={22} />
+                  <Bar dataKey="churnRisk" fill="#d97706" radius={[0, 4, 4, 0]} maxBarSize={22}>
+                    <LabelList
+                      dataKey="churnRisk"
+                      position="right"
+                      formatter={(val: unknown) => `${val ?? 0}%`}
+                      style={{ fill: '#0f172a', fontSize: 11, fontWeight: 600 }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (

@@ -1,7 +1,23 @@
 # Changelog
 
-All notable changes to **Meridian CRM** are documented in this file.
+All notable changes to **LedgerLens** are documented in this file.
 Every new feature, bug fix, schema update, or deployment change should be appended under the current version heading.
+
+## [2.4.0] - 2027-01-01
+
+### Added
+- **Admin-Only Data Exchange** (`DataExchangeView.tsx`) locked exclusively to verified Admin **Jamal Ahmed** (`jamal.ahmed2@gmail.com`).
+  - Upload, parse, preview, and bulk-import records (up to 50 rows per batch) from **Excel (`.xlsx`, `.xls`)**, **CSV/TSV**, **JSON**, **Parquet (`.parquet` via `hyparquet`)**, **ZIP archives (`.zip` via `jszip`)**, and **direct public links**.
+  - Added `POST /api/data/fetch-link` in `server.ts` enforcing public-only `http://`/`https://` URLs, private/internal network blocking, redirect rejection, 8-second timeout, and a 5 MB response cap.
+  - Full workspace downloads for Admin in **Excel (`.xlsx`)**, **JSON (`.json`)**, **ZIP bundle (`.zip` with CSV + JSON + manifest)**, and per-dataset **CSV (`.csv`)**.
+- Clear numeric data labels (`<LabelList>`) displayed directly on every bar and area point across all dashboard and analytics graphs (`HomeView.tsx` and `AnalyticsView.tsx`).
+
+## [2.3.0] - 2027-01-01
+
+### Added
+- **Safety, Security & Compliance** module (`ComplianceView.tsx`) covering **India DPDP Act 2023**, **EU GDPR**, **California CCPA/CPRA**, **UK GDPR & DPA 2018**, **Singapore PDPA**, **Brazil LGPD**, **Canada PIPEDA**, **Australia Privacy Act (APPs)**, and **ISO/IEC 27001 / SOC 2 / NIST CSF / OWASP Top 10** IT safety controls.
+- Persistent **Safety & Security · DPDP** quick-access button right in the top header bar and a top **IT Safety & Security Controls** banner on the sign-in screen.
+- Interactive readiness checklists saved locally (`localStorage`) with one-click JSON compliance report export.
 
 ## [2.2.0] - 2027-01-01
 
