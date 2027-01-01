@@ -26,6 +26,8 @@ import type {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SignInScreen } from './components/SignInScreen';
 import { Sidebar } from './components/Sidebar';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
+import { useLanguage } from './lib/i18n';
 import { HomeView } from './components/views/HomeView';
 import { LeadsView } from './components/views/LeadsView';
 import { OpportunitiesView } from './components/views/OpportunitiesView';
@@ -45,30 +47,10 @@ import { HorizonView } from './components/views/HorizonView';
 import { ReleasesView } from './components/views/ReleasesView';
 import { SettingsView } from './components/views/SettingsView';
 
-const TAB_TITLES: Record<NavTab, string> = {
-  home: 'Command Home',
-  leads: 'Leads',
-  opportunities: 'Opportunities',
-  accounts: 'Accounts & Contacts',
-  partners: 'Territories & Partners',
-  cases: 'Service & Field Ops',
-  marketing: 'Campaigns & Commerce',
-  agents: 'Agentforce',
-  workflows: 'Workflow Engine',
-  analytics: 'Analytics & Data 360',
-  collaboration: 'Team Channels',
-  platform: 'Platform Builder',
-  compliance: 'Safety, Security & Compliance',
-  'data-exchange': 'Data Exchange (Admin)',
-  hub: 'Explorer & ROI Hub',
-  horizon: 'Coming Features',
-  releases: 'Releases & Rollback',
-  settings: 'Settings & Data',
-};
-
 const OWNER_AVATAR_FALLBACK = '/src/assets/images/avatar_executive_user_1798821123423.jpg';
 
 function WorkspaceApp() {
+  const { t } = useLanguage();
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -225,7 +207,7 @@ function WorkspaceApp() {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-500">Loading LedgerLens...</div>
+        <div className="text-sm text-slate-500">{t.loadingApp}</div>
       </div>
     );
   }
@@ -269,11 +251,12 @@ function WorkspaceApp() {
             <div className="flex items-center gap-2 text-xs text-slate-500 truncate">
               <span className="hidden sm:inline font-semibold text-slate-700">LedgerLens</span>
               <span className="hidden sm:inline text-slate-300">/</span>
-              <span className="font-medium text-slate-900 truncate">{TAB_TITLES[activeTab]}</span>
+              <span className="font-medium text-slate-900 truncate">{t.nav[activeTab]}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <LanguageSwitcher />
             <button
               onClick={() => setActiveTab('compliance')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
@@ -283,8 +266,8 @@ function WorkspaceApp() {
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span className="hidden md:inline">Safety & Security · DPDP</span>
-              <span className="md:hidden">Security</span>
+              <span className="hidden md:inline">{t.securityButton}</span>
+              <span className="md:hidden">{t.securityShort}</span>
             </button>
             <span className="hidden xl:inline text-xs text-slate-500 whitespace-nowrap">
               {settings.fiscalQuarter} · {settings.currency}
@@ -292,11 +275,11 @@ function WorkspaceApp() {
             <button
               onClick={handleRefresh}
               disabled={dataLoading}
-              aria-label="Sync records"
+              aria-label={t.sync}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 text-xs font-medium text-slate-700 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Sync</span>
+              <span className="hidden sm:inline">{t.sync}</span>
             </button>
             <div className="flex items-center gap-2 pl-3 border-l border-slate-200 shrink-0">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-200 shrink-0">

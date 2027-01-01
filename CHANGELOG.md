@@ -3,6 +3,14 @@
 All notable changes to **LedgerLens** are documented in this file.
 Every new feature, bug fix, schema update, or deployment change should be appended under the current version heading.
 
+## [2.5.0] - 2027-01-01
+
+### Added
+- **Multi-Language Support (8 Languages + RTL)** powered by `src/lib/i18n.tsx` and `src/components/LanguageSwitcher.tsx`.
+  - Languages included: **English (`en`)**, **Hindi (`hi` — हिन्दी)**, **Spanish (`es` — Español)**, **French (`fr` — Français)**, **German (`de` — Deutsch)**, **Arabic (`ar` — العربية, RTL)**, **Simplified Chinese (`zh` — 中文)**, and **Urdu (`ur` — اردو, RTL)**.
+  - Automatic `localStorage` persistence (`ledgerlens_lang`) and dynamic `<html lang dir>` switching for right-to-left scripts.
+  - Integrated language switcher in both the authenticated top header (`App.tsx`) and the `SignInScreen.tsx` header, translating all sidebar navigation groups and items, sign-in hero & safety strip, Command Home KPIs/charts/tables, and Data Exchange headers.
+
 ## [2.4.0] - 2027-01-01
 
 ### Added

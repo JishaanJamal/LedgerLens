@@ -24,6 +24,7 @@ import {
   type WorkflowRuleRecord,
 } from '../../types';
 import { fetchExecutiveBrief } from '../../lib/aiApi';
+import { useLanguage } from '../../lib/i18n';
 
 interface HomeViewProps {
   accounts: AccountRecord[];
@@ -59,6 +60,7 @@ export function HomeView({
   onLoadSample,
   loadingSample,
 }: HomeViewProps) {
+  const { t } = useLanguage();
   const [brief, setBrief] = useState<ExecutiveBriefResult | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
   const [briefError, setBriefError] = useState<string | null>(null);
@@ -137,12 +139,12 @@ export function HomeView({
       <div className="space-y-6">
         <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-10 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">
-            <p className="text-xs font-medium text-slate-500 mb-2">Workspace Ready · {fiscalQuarter}</p>
+            <p className="text-xs font-medium text-slate-500 mb-2">{t.home.workspaceReady} · {fiscalQuarter}</p>
             <h1 className="font-display text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight mb-3 [text-wrap:balance]">
-              Start building your revenue workspace
+              {t.home.emptyTitle}
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed mb-6 max-w-xl">
-              Your private CRM database is connected and empty. Load a realistic enterprise dataset to explore live pipelines, AI forecasting, service escalations, and automated workflows—or begin by adding your first lead.
+              {t.home.emptySubtitle}
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <button
@@ -151,13 +153,13 @@ export function HomeView({
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-700 text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors cursor-pointer disabled:opacity-60"
               >
                 <Database className="w-4 h-4" />
-                {loadingSample ? 'Loading sample dataset...' : 'Load Enterprise Sample Data'}
+                {loadingSample ? t.home.loadingSample : t.home.loadSample}
               </button>
               <button
                 onClick={() => onNavigate('leads')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
               >
-                <span>Add First Lead</span>
+                <span>{t.home.addFirstLead}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -181,10 +183,10 @@ export function HomeView({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1">
-            Executive Overview · {fiscalQuarter}
+            {t.home.executiveOverview} · {fiscalQuarter}
           </p>
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Revenue Command
+            {t.home.revenueCommand}
           </h1>
         </div>
         <button
@@ -193,46 +195,46 @@ export function HomeView({
           className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-60"
         >
           {briefLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-          <span>{briefLoading ? 'Generating brief...' : 'Generate AI Executive Brief'}</span>
+          <span>{briefLoading ? t.home.generatingBrief : t.home.generateBrief}</span>
         </button>
       </div>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 bg-white border border-slate-200 rounded-xl divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 mb-1.5">Open Pipeline</p>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">{t.home.openPipeline}</p>
           <p className="font-mono tabular-nums text-xl lg:text-2xl font-semibold text-slate-900">
             {formatCurrency(metrics.totalPipeline, currency, true)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">{metrics.priorityDeals.length} active deals</p>
+          <p className="text-[11px] text-slate-500 mt-1">{metrics.priorityDeals.length} {t.home.activeDeals}</p>
         </div>
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 mb-1.5">Weighted Forecast</p>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">{t.home.weightedForecast}</p>
           <p className="font-mono tabular-nums text-xl lg:text-2xl font-semibold text-blue-700">
             {formatCurrency(metrics.weightedPipeline, currency, true)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Probability adjusted</p>
+          <p className="text-[11px] text-slate-500 mt-1">{t.home.probabilityAdjusted}</p>
         </div>
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 mb-1.5">Closed Won</p>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">{t.home.closedWon}</p>
           <p className="font-mono tabular-nums text-xl lg:text-2xl font-semibold text-slate-900">
             {formatCurrency(metrics.wonRevenue, currency, true)}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">Win rate {metrics.winRate}%</p>
+          <p className="text-[11px] text-slate-500 mt-1">{t.home.winRate} {metrics.winRate}%</p>
         </div>
         <div className="p-5">
-          <p className="text-xs font-medium text-slate-500 mb-1.5">Open Service Cases</p>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">{t.home.openServiceCases}</p>
           <p className="font-mono tabular-nums text-xl lg:text-2xl font-semibold text-slate-900">
             {metrics.openCases}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1">{metrics.atRiskAccounts} accounts at risk</p>
+          <p className="text-[11px] text-slate-500 mt-1">{metrics.atRiskAccounts} {t.home.accountsAtRisk}</p>
         </div>
         <div className="p-5 col-span-2 lg:col-span-1">
-          <p className="text-xs font-medium text-slate-500 mb-1.5">Active Workflows</p>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">{t.home.activeWorkflows}</p>
           <p className="font-mono tabular-nums text-xl lg:text-2xl font-semibold text-slate-900">
             {metrics.activeWorkflows}
           </p>
-          <p className="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">{metrics.totalRuns} total runs</p>
+          <p className="text-[11px] text-slate-500 mt-1 font-mono tabular-nums">{metrics.totalRuns} {t.home.totalRuns}</p>
         </div>
       </div>
 
@@ -268,14 +270,14 @@ export function HomeView({
         <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">Pipeline by Stage</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Total opportunity value across active funnel stages</p>
+              <h2 className="font-display text-base font-semibold text-slate-900">{t.home.pipelineByStage}</h2>
+              <p className="text-xs text-slate-500 mt-0.5">{t.home.pipelineByStageDesc}</p>
             </div>
             <button
               onClick={() => onNavigate('opportunities')}
               className="text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap cursor-pointer"
             >
-              Open board
+              {t.home.openBoard}
             </button>
           </div>
           <div className="flex-1 min-h-[260px]">
@@ -322,14 +324,14 @@ export function HomeView({
         <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">Attention Required</h2>
-              <p className="text-xs text-slate-500 mt-0.5">At-risk accounts and escalated cases</p>
+              <h2 className="font-display text-base font-semibold text-slate-900">{t.home.attentionRequired}</h2>
+              <p className="text-xs text-slate-500 mt-0.5">{t.home.attentionRequiredDesc}</p>
             </div>
             <button
               onClick={() => onNavigate('cases')}
               className="text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap cursor-pointer"
             >
-              View cases
+              {t.home.viewCases}
             </button>
           </div>
 
@@ -379,7 +381,7 @@ export function HomeView({
             {cases.filter((c) => c.status !== 'Resolved').length === 0 &&
               accounts.filter((a) => a.healthStatus !== 'Healthy').length === 0 && (
                 <p className="text-sm text-slate-500 py-8 text-center">
-                  All accounts are healthy and no cases are open.
+                  {t.home.allHealthy}
                 </p>
               )}
           </div>
@@ -390,26 +392,26 @@ export function HomeView({
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">Top Active Opportunities</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Sorted by deal value across open pipeline stages</p>
+            <h2 className="font-display text-base font-semibold text-slate-900">{t.home.topOpportunities}</h2>
+            <p className="text-xs text-slate-500 mt-0.5">{t.home.topOpportunitiesDesc}</p>
           </div>
           <button
             onClick={() => onNavigate('analytics')}
             className="text-xs font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap cursor-pointer"
           >
-            Run AI Forecast
+            {t.home.runAiForecast}
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
-                <th className="py-2.5 px-6">Opportunity</th>
-                <th className="py-2.5 px-4">Account</th>
-                <th className="py-2.5 px-4">Stage</th>
-                <th className="py-2.5 px-4">Risk</th>
-                <th className="py-2.5 px-4">Close Date</th>
-                <th className="py-2.5 px-6 text-right">Amount</th>
+                <th className="py-2.5 px-6">{t.home.colOpportunity}</th>
+                <th className="py-2.5 px-4">{t.home.colAccount}</th>
+                <th className="py-2.5 px-4">{t.home.colStage}</th>
+                <th className="py-2.5 px-4">{t.home.colRisk}</th>
+                <th className="py-2.5 px-4">{t.home.colCloseDate}</th>
+                <th className="py-2.5 px-6 text-right">{t.home.colAmount}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">

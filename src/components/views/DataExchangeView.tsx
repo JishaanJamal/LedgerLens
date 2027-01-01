@@ -39,6 +39,7 @@ import {
   createServiceCase,
   isDesignatedAdminEmail,
 } from '../../lib/crmService';
+import { useLanguage } from '../../lib/i18n';
 
 interface DataExchangeViewProps {
   uid: string;
@@ -229,6 +230,7 @@ export function DataExchangeView({
   onRefresh,
   onNotify,
 }: DataExchangeViewProps) {
+  const { t } = useLanguage();
   const isAdmin = isDesignatedAdminEmail(profile.email) && profile.role === 'Admin';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -619,7 +621,7 @@ export function DataExchangeView({
           <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-4">
             <Lock className="w-6 h-6" />
           </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">Admin Access Required</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-900">{t.dataExchange.lockedHeading}</h1>
           <p className="text-sm text-slate-600 mt-3 leading-relaxed">
             The <strong>Data Exchange</strong> workspace (bulk upload of Excel, CSV, Parquet, JSON, ZIP, and link files plus full data download) is restricted exclusively to the verified administrator account.
           </p>
@@ -644,13 +646,13 @@ export function DataExchangeView({
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5" /> Admin Only · {DESIGNATED_ADMIN_EMAIL}
+            <ShieldCheck className="w-3.5 h-3.5" /> {t.dataExchange.adminOnlyTitle} · {DESIGNATED_ADMIN_EMAIL}
           </p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
-            Data Exchange
+            {t.dataExchange.pageTitle}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Upload, inspect, and import Excel, CSV, Parquet, JSON, ZIP archives, or direct public links — and export complete workspace backups.
+            {t.dataExchange.pageSubtitle}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-right shrink-0">
@@ -667,7 +669,7 @@ export function DataExchangeView({
         <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">Upload Data File</h2>
+              <h2 className="font-display text-base font-semibold text-slate-900">{t.dataExchange.uploadTitle}</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Supports Excel (.xlsx, .xls), CSV, TSV, JSON, Parquet (.parquet), and ZIP (.zip) up to 15 MB.
               </p>
@@ -724,7 +726,7 @@ export function DataExchangeView({
         <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-slate-900">Import from Link</h2>
+              <h2 className="font-display text-base font-semibold text-slate-900">{t.dataExchange.linkTitle}</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Fetch a direct public dataset URL (Excel, CSV, JSON, Parquet, or ZIP).
               </p>
@@ -905,7 +907,7 @@ export function DataExchangeView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
-              Download Workspace Data (Admin Only)
+              {t.dataExchange.downloadsTitle}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Export all LedgerLens records as a multi-sheet Excel workbook, JSON backup, ZIP bundle, or individual CSV datasets.

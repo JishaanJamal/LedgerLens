@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import type { NavTab, UserProfile } from '../types';
+import { useLanguage } from '../lib/i18n';
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -51,6 +52,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  const { t } = useLanguage();
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const navGroups: Array<{
@@ -58,36 +60,36 @@ export function Sidebar({
     items: Array<{ id: NavTab; title: string; icon: React.ComponentType<{ className?: string }>; count?: number }>;
   }> = [
     {
-      label: 'Sales & Service',
+      label: t.navGroups.salesService,
       items: [
-        { id: 'home', title: 'Command Home', icon: LayoutDashboard },
-        { id: 'leads', title: 'Leads', icon: UserPlus, count: counts.leads },
-        { id: 'opportunities', title: 'Opportunities', icon: Kanban, count: counts.opportunities },
-        { id: 'accounts', title: 'Accounts & Contacts', icon: Building2 },
-        { id: 'partners', title: 'Territories & Partners', icon: Handshake },
-        { id: 'cases', title: 'Service & Field Ops', icon: LifeBuoy, count: counts.openCases },
+        { id: 'home', title: t.nav.home, icon: LayoutDashboard },
+        { id: 'leads', title: t.nav.leads, icon: UserPlus, count: counts.leads },
+        { id: 'opportunities', title: t.nav.opportunities, icon: Kanban, count: counts.opportunities },
+        { id: 'accounts', title: t.nav.accounts, icon: Building2 },
+        { id: 'partners', title: t.nav.partners, icon: Handshake },
+        { id: 'cases', title: t.nav.cases, icon: LifeBuoy, count: counts.openCases },
       ],
     },
     {
-      label: 'Marketing, AI & Data',
+      label: t.navGroups.marketingAiData,
       items: [
-        { id: 'marketing', title: 'Campaigns & Commerce', icon: Megaphone },
-        { id: 'agents', title: 'Agentforce', icon: Bot },
-        { id: 'workflows', title: 'Workflow Engine', icon: Workflow, count: counts.activeWorkflows },
-        { id: 'analytics', title: 'Analytics & Data 360', icon: LineChart },
-        { id: 'collaboration', title: 'Team Channels', icon: MessageSquare },
+        { id: 'marketing', title: t.nav.marketing, icon: Megaphone },
+        { id: 'agents', title: t.nav.agents, icon: Bot },
+        { id: 'workflows', title: t.nav.workflows, icon: Workflow, count: counts.activeWorkflows },
+        { id: 'analytics', title: t.nav.analytics, icon: LineChart },
+        { id: 'collaboration', title: t.nav.collaboration, icon: MessageSquare },
       ],
     },
     {
-      label: 'Platform & Governance',
+      label: t.navGroups.platformGovernance,
       items: [
-        { id: 'compliance', title: 'Safety & Compliance', icon: ShieldCheck },
-        { id: 'data-exchange', title: 'Data Exchange (Admin)', icon: Database },
-        { id: 'platform', title: 'Platform Builder', icon: Boxes },
-        { id: 'hub', title: 'Explorer & ROI Hub', icon: GraduationCap },
-        { id: 'horizon', title: 'Coming Features', icon: Compass },
-        { id: 'releases', title: 'Releases & Rollback', icon: History },
-        { id: 'settings', title: 'Settings & Data', icon: Settings },
+        { id: 'compliance', title: t.nav.compliance, icon: ShieldCheck },
+        { id: 'data-exchange', title: t.nav['data-exchange'], icon: Database },
+        { id: 'platform', title: t.nav.platform, icon: Boxes },
+        { id: 'hub', title: t.nav.hub, icon: GraduationCap },
+        { id: 'horizon', title: t.nav.horizon, icon: Compass },
+        { id: 'releases', title: t.nav.releases, icon: History },
+        { id: 'settings', title: t.nav.settings, icon: Settings },
       ],
     },
   ];
@@ -182,8 +184,8 @@ export function Sidebar({
           </div>
           <button
             onClick={onSignOut}
-            title="Sign out"
-            aria-label="Sign out"
+            title={t.signOut}
+            aria-label={t.signOut}
             className="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-4 h-4" />

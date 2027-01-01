@@ -27,7 +27,9 @@ Browser (React 19 + Tailwind CSS v4 + Recharts)
 | `src/lib/firebase.ts` | Firebase SDK initialization (explicit `firestoreDatabaseId`), `handleFirestoreError`, `testConnection` |
 | `src/lib/crmService.ts` | Typed Firestore CRUD operations, payload clamping, batch lead conversion, release/incident persistence |
 | `src/lib/aiApi.ts` | Client wrapper for all `/api/ai/*` endpoints |
+| `src/lib/i18n.tsx` | Multi-language context (`en`, `hi`, `es`, `fr`, `de`, `ar`, `zh`, `ur`) with automatic RTL direction & `localStorage` persistence |
 | `src/lib/sampleData.ts` | Explicit user-triggered sample dataset seeder |
+| `src/components/LanguageSwitcher.tsx` | Header & Sign-In global language dropdown selector |
 | `src/components/views/*` | Modular workspace screens (`HomeView`, `LeadsView`, `OpportunitiesView`, `AccountsView`, `PartnersView`, `CasesView`, `MarketingView`, `AgentsView`, `WorkflowsView`, `AnalyticsView`, `CollaborationView`, `PlatformView`, `ComplianceView`, `DataExchangeView`, `HubView`, `HorizonView`, `ReleasesView`, `SettingsView`) |
 | `firestore.rules` | Zero-trust Firestore security rules enforcing owner isolation, strict schema keys, and server timestamps |
 | `firebase-blueprint.json` | Intermediate representation defining every Firestore entity and collection path |
